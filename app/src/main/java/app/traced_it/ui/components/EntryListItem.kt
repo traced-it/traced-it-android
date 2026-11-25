@@ -60,17 +60,26 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import app.traced_it.R
+import app.traced_it.data.database.ColorUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.Entry
+import app.traced_it.data.database.StarUnit
 import app.traced_it.data.di.defaultFakeEntries
 import app.traced_it.ui.theme.AppTheme
 import app.traced_it.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 sealed interface EntryListItem {
@@ -231,8 +240,9 @@ fun EntryListItem(
             horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                entry.formatContentWithAmount(resources),
+            entry.amountUnit.EntryText(
+                entry.content,
+                entry.amount,
                 Modifier
                     .weight(1f)
                     .testTag(TestTags.ENTRY_LIST_ITEM_CONTENT),
@@ -338,6 +348,8 @@ fun EntryHeading(entry: Entry, locale: Locale, timeZone: TimeZone) {
     )
 }
 
+// Previews
+
 @Preview(showBackground = true)
 @Composable
 private fun DefaultPreview() {
@@ -411,6 +423,87 @@ private fun DefaultPreview() {
                     locale = locale,
                     now = now,
                     odd = false,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = ColorUnit,
+                        content = "Color",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 3)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 10,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = EmoticonUnit,
+                        content = "Emoticon",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 2)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 11,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = false,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 3.0,
+                        amountUnit = StarUnit,
+                        content = "Star",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 1)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 12,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
                     readOnly = false,
                     timeZone = timeZone,
                     onDelete = {},
@@ -498,6 +591,87 @@ private fun ReadOnlyPreview() {
                     locale = locale,
                     now = now,
                     odd = false,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = ColorUnit,
+                        content = "Color",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 3)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 10,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 5.0,
+                        amountUnit = EmoticonUnit,
+                        content = "Emoticon",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 2)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 11,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = false,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 3.0,
+                        amountUnit = StarUnit,
+                        content = "Star",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 1)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 12,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
                     readOnly = true,
                     timeZone = timeZone,
                     onDelete = {},

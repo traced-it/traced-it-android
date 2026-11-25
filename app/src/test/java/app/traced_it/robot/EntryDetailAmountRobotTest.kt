@@ -510,4 +510,10 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Check unit
         onDetailUnitChoice(FractionUnit, "¼").assertIsSelected()
     }
+
+    // TODO Test color
+
+    // TODO Test emoticon
+
+    // TODO Test star
 }
