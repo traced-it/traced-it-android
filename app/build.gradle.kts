@@ -14,6 +14,7 @@ kotlin {
 android {
     namespace = "app.traced_it"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "app.traced_it"
