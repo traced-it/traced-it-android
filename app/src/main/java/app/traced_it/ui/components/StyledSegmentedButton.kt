@@ -49,8 +49,8 @@ fun SingleChoiceSegmentedButtonRowScope.StyledSegmentedButton(
             onClick()
         },
         shape = SegmentedButtonDefaults.itemShape(
-            index = index,
-            count = count,
+            index = if (hasBorder) index else 0,
+            count = if (hasBorder) count else 1,
             baseShape = MaterialTheme.shapes.extraSmall,
         ),
         modifier = modifier
