@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
@@ -297,7 +298,7 @@ abstract class BaseRobotTest {
     protected fun onDetailUnitChoice(amountUnit: EntryUnit, choiceName: String): SemanticsNodeInteraction =
         composeRule.onNode(
             hasTestTag(TestTags.entryDetailUnitChoice(amountUnit)) and isEnabled() and
-                hasText(choiceName)
+                (hasText(choiceName) or hasContentDescription(choiceName))
         )
 
     protected fun onDetailUnitChoices(amountUnit: EntryUnit): SemanticsNodeInteractionCollection =

@@ -3,13 +3,20 @@ package app.traced_it.robot
 import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.isNotSelected
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import app.traced_it.data.database.ClothingSizeUnit
+import app.traced_it.data.database.ColorUnit
 import app.traced_it.data.database.DoubleUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.FractionUnit
+import app.traced_it.data.database.StarUnit
 import app.traced_it.ui.components.TestTags
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
@@ -21,37 +28,82 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
     @Test
     fun `when unit and amount are set in the database, then the correct unit is selected and the amount field is set`() {
         runBlocking {
+            entryRepository.insert(entryWithColorUnit)
             entryRepository.insert(entryWithClothingSizeUnit)
             entryRepository.insert(entryWithDoubleUnit)
+            entryRepository.insert(entryWithEmoticonUnit)
             entryRepository.insert(entryWithFractionUnit)
+            entryRepository.insert(entryWithStarUnit)
         }
         launch()
 
-        // Clothing size: Click update
-        waitForListItem("Clementine (S)")
+        // Color
+
+        // Click update
+        waitForListItem("Coconut yellow")
+        onListItem("Coconut yellow").swipeListItemRight()
+        onListItemUpdateButton("Coconut yellow").performClick()
+        // Check unit
+        waitForDetail()
+        onDetailUnitChoice(ColorUnit, "yellow").assertIsSelected()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Clothing size
+
+        // Click update
         onListItem("Clementine (S)").swipeListItemRight()
         onListItemUpdateButton("Clementine (S)").performClick()
-        // Clothing size: Check unit
+        // Check unit
         waitForDetail()
         onDetailUnitChoice(ClothingSizeUnit, "S").assertIsSelected()
-        // Clothing size: Dismiss detail
+        // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
 
-        // Double: Click update
+        // Double
+
+        // Click update
         onListItem("Dewberry (3.14)").swipeListItemRight()
         onListItemUpdateButton("Dewberry (3.14)").performClick()
-        // Double: Check unit
+        // Check unit
         waitForDetail()
         onDetailAmount(DoubleUnit, 3.14).assertExists()
-        // Double: Dismiss detail
+        // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
 
-        // Fraction: Click update
+        // Emoticon
+
+        // Click update
+        onListItem("Emblic \uD83D\uDE01").swipeListItemRight()
+        onListItemUpdateButton("Emblic \uD83D\uDE01").performClick()
+        // Check unit
+        waitForDetail()
+        onDetailUnitChoice(EmoticonUnit, "\uD83D\uDE01").assertIsSelected()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Fraction
+
+        // Click update
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_COLUMN).performScrollToKey(entryWithFractionUnit.uid)
         onListItem("Fig (½)").swipeListItemRight()
         onListItemUpdateButton("Fig (½)").performClick()
-        // Fraction: Check unit
+        // Check unit
         waitForDetail()
         onDetailUnitChoice(FractionUnit, "½").assertIsSelected()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Star
+
+        // Click update
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_COLUMN).performScrollToKey(entryWithStarUnit.uid)
+        onListItem("Strawberry ★★★★★").swipeListItemRight()
+        onListItemUpdateButton("Strawberry ★★★★★").performClick()
+        // Check unit
+        waitForDetail()
+        println(composeRule.onRoot().printToString())
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertIsSelected()
     }
 
     @Test
@@ -126,80 +178,51 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         runBlocking {
             entryRepository.insert(entryWithClothingSizeUnit)
             entryRepository.insert(entryWithDoubleUnit)
-            entryRepository.insert(entryWithFractionUnit)
         }
         launch()
 
-        // Clothing size: Click update
+        // Change choice unit to another choice unit
+
+        // Click update
         waitForListItem("Clementine (S)")
         onListItem("Clementine (S)").swipeListItemRight()
         onListItemUpdateButton("Clementine (S)").performClick()
-        // Clothing size: Change unit to double
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
-        // Clothing size: Check unit
-        onDetailAmount(DoubleUnit, null).assertExists()
-        // Clothing size: Dismiss detail
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
+        // Check unit
+        onDetailUnitChoices(FractionUnit).assertCountEquals(5).assertAll(isNotSelected())
+        // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
 
-        // Clothing size: Click update
+        // Change choice unit to double unit
+
+        // Click update
         onListItem("Clementine (S)").swipeListItemRight()
         onListItemUpdateButton("Clementine (S)").performClick()
-        // Clothing size: Change unit to fraction
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
-        // Clothing size: Check unit
-        onDetailUnitChoices(FractionUnit).assertCountEquals(5).assertAll(isNotSelected())
-        // Clothing size: Dismiss detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
-
-        // Double: Click update
-        onListItem("Dewberry (3.14)").swipeListItemRight()
-        onListItemUpdateButton("Dewberry (3.14)").performClick()
-        // Double: Change unit to clothing size
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
-        // Double: Check unit
-        onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
-        // Double: Dismiss detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
-
-        // Double: Click update
-        onListItem("Dewberry (3.14)").swipeListItemRight()
-        onListItemUpdateButton("Dewberry (3.14)").performClick()
-        // Double: Change unit to fraction
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
-        // Double: Check unit
-        onDetailUnitChoices(FractionUnit).assertCountEquals(5).assertAll(isNotSelected())
-        // Double: Dismiss detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
-
-        // Fraction: Click update
-        onListItem("Fig (½)").swipeListItemRight()
-        onListItemUpdateButton("Fig (½)").performClick()
-        // Fraction: Change unit to clothing size
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
-        // Fraction: Check unit
-        onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
-        // Fraction: Dismiss detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
-
-        // Fraction: Click update
-        onListItem("Fig (½)").swipeListItemRight()
-        onListItemUpdateButton("Fig (½)").performClick()
-        // Fraction: Change unit to double
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
-        // Fraction: Check unit
+        // Check unit
         onDetailAmount(DoubleUnit, null).assertExists()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Change double unit to choice unit
+
+        // Click update
+        onListItem("Dewberry (3.14)").swipeListItemRight()
+        onListItemUpdateButton("Dewberry (3.14)").performClick()
+        // Change unit
+        waitForDetail()
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
+        // Check unit
+        onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
     }
 
     @Test
@@ -315,144 +338,111 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         }
         launch()
 
-        // Clothing size: Click update
+        // Change choice unit to another choice unit
+
+        // Click update
         waitForListItem("Clementine (S)")
         onListItem("Clementine (S)").swipeListItemRight()
         onListItemUpdateButton("Clementine (S)").performClick()
-        // Clothing size: Change unit to double
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
-        // Clothing size: Save detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Clothing size: Check list
-        waitForListItem("Clementine")
-        onListItem("Clementine").assertExists()
-
-        // Double: Click update
-        onListItem("Dewberry (3.14)").swipeListItemRight()
-        onListItemUpdateButton("Dewberry (3.14)").performClick()
-        // Double: Change unit to fraction
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
-        // Double: Save detail
+        // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Double: Check list
-        waitForListItem("Dewberry")
-        onListItem("Dewberry").assertExists()
+        // Check list
+        waitForListItem("Clementine")
+        onListItem("Clementine").assertExists()
 
-        // Fraction: Click update
+        // Change choice unit to double unit
+
+        // Click update
         onListItem("Fig (½)").swipeListItemRight()
         onListItemUpdateButton("Fig (½)").performClick()
-        // Fraction: Change unit to clothing size
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
-        // Fraction: Save detail
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
+        // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Fraction: Check list
+        // Check list
         waitForListItem("Fig")
         onListItem("Fig").assertExists()
+
+        // Change double unit to choice unit
+
+        // Click update
+        onListItem("Dewberry (3.14)").swipeListItemRight()
+        onListItemUpdateButton("Dewberry (3.14)").performClick()
+        // Change unit
+        waitForDetail()
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
+        // Save detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
+        // Check list
+        waitForListItem("Dewberry")
+        onListItem("Dewberry").assertExists()
     }
 
     @Test
     fun `when unit and amount are set in the database and the selected unit is changed and the amount is changed and the form is saved, then the database unit and amount are updated`() {
         runBlocking {
-            entryRepository.insert(entryWithClothingSizeUnit)
+            entryRepository.insert(entryWithColorUnit)
         }
         launch()
 
-        // Clothing size: Click update
-        waitForListItem("Clementine (S)")
-        onListItem("Clementine (S)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (S)").performClick()
-        // Clothing size: Change unit to double
+        // Change from choice unit to another choice unit
+
+        // Click update
+        waitForListItem("Coconut yellow")
+        onListItem("Coconut yellow").swipeListItemRight()
+        onListItemUpdateButton("Coconut yellow").performClick()
+        // Change unit
+        waitForDetail()
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(EmoticonUnit)).performClick()
+        // Change amount
+        onDetailUnitChoice(EmoticonUnit, "\uD83D\uDE10").performClick()
+        // Save detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
+        // Check list
+        waitForListItem("Coconut \uD83D\uDE10")
+        onListItem("Coconut \uD83D\uDE10").assertExists()
+
+        // Change from choice unit to double unit
+
+        // Click update
+        onListItem("Coconut \uD83D\uDE10").swipeListItemRight()
+        onListItemUpdateButton("Coconut \uD83D\uDE10").performClick()
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
-        // Clothing size: Change amount
+        // Change amount
         onDetailAmount(DoubleUnit, null).performTextInput("7.89")
-        // Clothing size: Save detail
+        // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Clothing size: Check list
-        waitForListItem("Clementine (7.89)")
-        onListItem("Clementine (7.89)").assertExists()
+        // Check list
+        waitForListItem("Coconut (7.89)")
+        onListItem("Coconut (7.89)").assertExists()
 
-        // Double: Click update
-        onListItem("Clementine (7.89)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (7.89)").performClick()
-        // Double: Change unit to fraction
+        // Change from double unit to choice unit
+
+        // Click update
+        onListItem("Coconut (7.89)").swipeListItemRight()
+        onListItemUpdateButton("Coconut (7.89)").performClick()
+        // Change unit
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
-        // Double: Change amount
-        onDetailUnitChoice(FractionUnit, "¼").performClick()
-        // Double: Save detail
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(StarUnit)).performClick()
+        // Change amount
+        onDetailUnitChoice(StarUnit, "1 star out of 5").performClick()
+        // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Double: Check list
-        waitForListItem("Clementine (¼)")
-        onListItem("Clementine (¼)").assertExists()
-
-        // Fraction: Click update
-        onListItem("Clementine (¼)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (¼)").performClick()
-        // Fraction: Change unit to clothing size
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
-        // Fraction: Change amount
-        onDetailUnitChoice(ClothingSizeUnit, "XL").performClick()
-        // Fraction: Save detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Fraction: Check list
-        waitForListItem("Clementine (XL)")
-        onListItem("Clementine (XL)").assertExists()
-
-        // Clothing size: Click update
-        onListItem("Clementine (XL)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (XL)").performClick()
-        // Clothing size: Change unit to fraction
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(FractionUnit)).performClick()
-        // Clothing size: Change amount
-        onDetailUnitChoice(FractionUnit, "¼").performClick()
-        // Clothing size: Save detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Clothing size: Check list
-        waitForListItem("Clementine (¼)")
-        onListItem("Clementine (¼)").assertExists()
-
-        // Fraction: Click update
-        onListItem("Clementine (¼)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (¼)").performClick()
-        // Fraction: Change unit to double
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
-        // Fraction: Change amount
-        onDetailAmount(DoubleUnit, null).performTextInput("7.89")
-        // Fraction: Save detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Fraction: Check list
-        waitForListItem("Clementine (7.89)")
-        onListItem("Clementine (7.89)").assertExists()
-
-        // Double: Click update
-        onListItem("Clementine (7.89)").swipeListItemRight()
-        onListItemUpdateButton("Clementine (7.89)").performClick()
-        // Double: Change unit to clothing size
-        waitForDetail()
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
-        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ClothingSizeUnit)).performClick()
-        // Double: Change amount
-        onDetailUnitChoice(ClothingSizeUnit, "XL").performClick()
-        // Double: Save detail
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Double: Check list
-        waitForListItem("Clementine (XL)")
-        onListItem("Clementine (XL)").assertExists()
+        // Check list
+        waitForListItem("Coconut ★☆☆☆☆")
+        onListItem("Coconut ★☆☆☆☆").assertExists()
     }
 
     @Test
@@ -511,9 +501,53 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         onDetailUnitChoice(FractionUnit, "¼").assertIsSelected()
     }
 
-    // TODO Test color
+    @Test
+    fun `when star unit choice is clicked, then choices with lower number of stars have black star as text`() {
+        launch()
 
-    // TODO Test emoticon
-
-    // TODO Test star
+        // Click insert
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Change unit to star
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(StarUnit)).performClick()
+        // Check choices
+        onDetailUnitChoice(StarUnit, "1 star out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "2 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "4 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertTextEquals("☆")
+        // Change amount
+        onDetailUnitChoice(StarUnit, "1 star out of 5").performClick()
+        // Check choices
+        onDetailUnitChoice(StarUnit, "1 star out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "2 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "4 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertTextEquals("☆")
+        // Change amount
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").performClick()
+        // Check choices
+        onDetailUnitChoice(StarUnit, "1 star out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "2 stars out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "4 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertTextEquals("☆")
+        // Change amount
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").performClick()
+        // Check choices
+        onDetailUnitChoice(StarUnit, "1 star out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "2 stars out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "4 stars out of 5").assertTextEquals("★")
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertTextEquals("★")
+        // Change amount
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").performClick()
+        // Check choices
+        onDetailUnitChoice(StarUnit, "1 star out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "2 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "3 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "4 stars out of 5").assertTextEquals("☆")
+        onDetailUnitChoice(StarUnit, "5 stars out of 5").assertTextEquals("☆")
+    }
 }

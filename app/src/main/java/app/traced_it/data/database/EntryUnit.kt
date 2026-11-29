@@ -21,9 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -381,36 +379,20 @@ data object FractionUnit : ActiveEntryUnit {
 
 interface StarUnitChoice : EntryUnitChoice {
     override fun getName(resources: Resources) =
-        try {
-            resources.getString(R.string.entry_unit_star_yes).repeat(value.toInt()) +
-                resources.getString(R.string.entry_unit_star_no).repeat(MAX_VALUE - value.toInt())
-        } catch (_: IllegalStateException) {
-            value.toString()
-        }
-
-    @Composable
-    private fun getContentDescription(selectedValue: Double?): String {
-        val selectedValue = selectedValue?.toInt() ?: 0
-        return pluralStringResource(
-            R.plurals.entry_unit_star_description,
-            selectedValue,
-            selectedValue,
-            MAX_VALUE
-        )
-    }
+        resources.getStarText(value)
 
     @Composable
     override fun EntryText(content: String, modifier: Modifier) {
-        val contentDescription = getContentDescription(value)
+        val resources = LocalResources.current
         Text(
-            "$content ${getName(LocalResources.current)}",
-            modifier.semantics { this.contentDescription = "$content, $contentDescription" },
+            "$content ${resources.getStarText(value)}",
+            modifier.semantics { contentDescription = "$content, ${resources.getStarDescription(value)}" },
         )
     }
 
     @Composable
     override fun Value(selectedValue: Double?) {
-        val contentDescription = getContentDescription(selectedValue)
+        val resources = LocalResources.current
         Text(
             stringResource(
                 if (selectedValue != null && selectedValue >= value) {
@@ -421,9 +403,20 @@ interface StarUnitChoice : EntryUnitChoice {
             ),
             Modifier
                 .offset(y = (-3).dp)
-                .clearAndSetSemantics { this.contentDescription = contentDescription },
+                .semantics { contentDescription = resources.getStarDescription(value) },
             fontSize = 36.sp,
         )
+    }
+
+    private fun Resources.getStarText(value: Double?): String {
+        val intValue = value?.toInt()?.coerceAtLeast(0) ?: 0
+        return getString(R.string.entry_unit_star_yes).repeat(intValue) +
+            getString(R.string.entry_unit_star_no).repeat(MAX_VALUE - intValue)
+    }
+
+    private fun Resources.getStarDescription(value: Double?): String {
+        val intValue = value?.toInt()?.coerceAtLeast(0) ?: 0
+        return getQuantityString(R.plurals.entry_unit_star_description, intValue, intValue, MAX_VALUE)
     }
 
     companion object {
