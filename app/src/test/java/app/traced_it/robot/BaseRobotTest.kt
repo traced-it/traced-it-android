@@ -59,10 +59,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 @RunWith(AndroidJUnit4::class)
 @Config(
@@ -378,8 +374,7 @@ abstract class BaseRobotTest {
         amount = 3.14,
         amountUnit = DoubleUnit,
         content = "Dewberry",
-        createdAt = now.toInstant(timeZone).minus(1.days).minus(1.hours).minus(1.minutes)
-            .toEpochMilliseconds(),
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
         uid = 4,
     )
     protected val entryWithEmoticonUnit = Entry(
@@ -393,7 +388,7 @@ abstract class BaseRobotTest {
         amount = 0.5,
         amountUnit = FractionUnit,
         content = "Fig",
-        createdAt = now.toInstant(timeZone).minus(3.seconds).toEpochMilliseconds(),
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
         uid = 6,
     )
     protected val entryWithStarUnit = Entry(

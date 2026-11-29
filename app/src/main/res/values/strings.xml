@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">traced it</string>
     <string name="about_app_icon_content_description">Application icon</string>
     <string name="about_text"><![CDATA[<p>v%2$s</p><br><p><i>%1$s</i> is a non-commercial app made by three friends for fun.</p><br><p>Would you like to share with us how you use the app? Write us an <a href="mailto:android@traced-it.app">email</a>.</p><br><p>Does something not work for you or do you have ideas for improvement? File an <a href="https://github.com/traced-it/traced-it-android/issues">issue</a>.</p><br><p>Distributed under <a href="https://www.gnu.org/licenses/gpl-3.0.txt">GNU General Public License 3.0</a> or later. You can find the code and get involved on <a href="https://github.com/traced-it/traced-it-android">GitHub</a>.</p>]]></string>
@@ -35,10 +35,10 @@
     <string name="list_message_deleted_action">Undo</string>
     <string name="list_message_all_deleted">All notes deleted</string>
     <string name="list_message_all_deleted_action">Undo</string>
-    <string name="list_item_time_at">at %1$s</string>
-    <string name="list_item_time_ago_seconds">%1$d s ago</string>
-    <string name="list_item_time_ago_minutes">%1$d min ago</string>
-    <string name="list_item_time_ago_hours_and_minutes">%1$d h %2$02d min ago</string>
+    <string name="list_item_time_at" tools:keep="@string/list_item_time_at">at %1$s</string>
+    <string name="list_item_time_ago_seconds" tools:keep="@string/list_item_time_ago_seconds">%1$d s ago</string>
+    <string name="list_item_time_ago_minutes" tools:keep="@string/list_item_time_ago_minutes">%1$d min ago</string>
+    <string name="list_item_time_ago_hours_and_minutes" tools:keep="@string/list_item_time_ago_hours_and_minutes">%1$d h %2$02d min ago</string>
     <string name="list_import_failed_column_missing">Missing column “%1$s”</string>
     <string name="list_import_failed_column_empty">Empty value of column “%1$s”</string>
     <string name="list_import_failed_column_parsing_error">Failed to parse value “%2$s” of column “%1$s”</string>
