@@ -141,7 +141,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Check list
-        onListItem("Dewberry (3.14)").assertExists()
+        onListItem("Dewberry (3.14)", secondsAgo = 0).assertExists()
     }
 
     @Test
@@ -156,7 +156,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         waitForDetail()
         pressBack()
         // Check list
-        onListItem("Dewberry (3.14)").assertExists()
+        onListItem("Dewberry (3.14)", secondsAgo = 0).assertExists()
     }
 
     @Test
@@ -205,6 +205,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Check list
+        waitForListItem("Dewberry edited (M)")
         onListItem(
             "Dewberry edited (M)",
             createdAt = createdAt.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3),
@@ -265,10 +266,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Check list
-        onListItem(
-            "Dewberry (3.14)",
-            createdAt = entryWithDoubleUnit.createdAtInstant.toLocalDateTime(timeZone),
-        ).assertExists()
+        onListItem("Dewberry (3.14)", secondsAgo = 0).assertExists()
     }
 
     @Test
@@ -292,9 +290,6 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Restart app
         restartActivity()
         // Check list
-        onListItem(
-            "Dewberry (3.14)",
-            createdAt = entryWithDoubleUnit.createdAtInstant.toLocalDateTime(timeZone),
-        ).assertExists()
+        onListItem("Dewberry (3.14)", secondsAgo = 0).assertExists()
     }
 }

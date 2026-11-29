@@ -44,11 +44,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.traced_it.R
 import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.ClothingSizeUnit
+import app.traced_it.data.database.ColorUnit
 import app.traced_it.data.database.DoubleUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.EntryUnit
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
 import app.traced_it.data.database.SmallNumbersChoiceUnit
+import app.traced_it.data.database.StarUnit
+import app.traced_it.data.database.findByValue
 import app.traced_it.data.database.toActiveUnit
 import app.traced_it.data.database.units
 import app.traced_it.ui.theme.AppTheme
@@ -98,6 +102,11 @@ fun EntryDetailAmountControl(
         mutableStateOf(initialAmountUnit.toActiveUnit(defaultUnit))
     }
 
+    // Set default unit to the selected unit, including immediately after the form loads
+    LaunchedEffect(selectedUnit) {
+        onSetDefaultUnit(selectedUnit)
+    }
+
     /**
      * Selected choice of the selected unit.
      *
@@ -109,7 +118,7 @@ fun EntryDetailAmountControl(
             selectedUnit
                 .takeIf { selectedUnit -> selectedUnit == initialAmountUnit }
                 ?.choices
-                ?.firstOrNull { choice -> choice.value == initialAmount }
+                ?.findByValue(initialAmount)
                 ?.value
         )
     }
@@ -175,8 +184,6 @@ fun EntryDetailAmountControl(
                                 // observation of the amount field doesn't get triggered if the amount was already
                                 // empty.
                                 onSetAmountAndUnit(NoneUnit.default, NoneUnit)
-
-                                onSetDefaultUnit(activeUnit)
                             },
                             modifier = Modifier.testTag(TestTags.entryDetailUnitMenuItem(activeUnit)),
                             enabled = enabled,
@@ -187,12 +194,12 @@ fun EntryDetailAmountControl(
             }
         },
     ) {
-        selectedUnit.choices?.takeIf { it.isNotEmpty() }?.let { choices ->
+        selectedUnit.choices?.let { choices ->
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                choices.forEachIndexed { index, choice ->
+                choices.choices.forEachIndexed { index, choice ->
                     StyledSegmentedButton(
                         index = index,
-                        count = choices.size,
+                        count = choices.choices.size,
                         selected = choice.value == selectedChoiceValue,
                         onClick = {
                             if (choice.value != selectedChoiceValue) {
@@ -207,8 +214,10 @@ fun EntryDetailAmountControl(
                         },
                         modifier = Modifier.testTag(TestTags.entryDetailUnitChoice(selectedUnit)),
                         enabled = enabled,
+                        hasBackground = choices.hasBackground,
+                        hasBorder = choices.hasBorder,
                     ) {
-                        choice.Label()
+                        choice.Value(selectedChoiceValue)
                     }
                 }
             }
@@ -294,6 +303,38 @@ private fun SmallNumbersChoicePreview() {
 
 @Preview(showBackground = true)
 @Composable
+private fun ColorPreview() {
+    AppTheme {
+        Surface {
+            EntryDetailAmountControl(
+                defaultUnit = MutableStateFlow(ClothingSizeUnit),
+                initialAmount = 3.0,
+                initialAmountUnit = ColorUnit,
+                onSetAmountAndUnit = { _, _ -> },
+                onSetDefaultUnit = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun EmoticonPreview() {
+    AppTheme {
+        Surface {
+            EntryDetailAmountControl(
+                defaultUnit = MutableStateFlow(ClothingSizeUnit),
+                initialAmount = 4.0,
+                initialAmountUnit = EmoticonUnit,
+                onSetAmountAndUnit = { _, _ -> },
+                onSetDefaultUnit = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
 private fun FractionPreview() {
     AppTheme {
         Surface {
@@ -301,6 +342,22 @@ private fun FractionPreview() {
                 defaultUnit = MutableStateFlow(ClothingSizeUnit),
                 initialAmount = 0.333,
                 initialAmountUnit = FractionUnit,
+                onSetAmountAndUnit = { _, _ -> },
+                onSetDefaultUnit = {},
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun StarPreview() {
+    AppTheme {
+        Surface {
+            EntryDetailAmountControl(
+                defaultUnit = MutableStateFlow(ClothingSizeUnit),
+                initialAmount = 3.0,
+                initialAmountUnit = StarUnit,
                 onSetAmountAndUnit = { _, _ -> },
                 onSetDefaultUnit = {},
             )

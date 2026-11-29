@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasAnyChild
 import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
@@ -28,11 +29,14 @@ import app.traced_it.MainScreenTestActivity
 import app.traced_it.data.DefaultEntryRepository
 import app.traced_it.data.database.AppDatabase
 import app.traced_it.data.database.ClothingSizeUnit
+import app.traced_it.data.database.ColorUnit
 import app.traced_it.data.database.DoubleUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryUnit
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
+import app.traced_it.data.database.StarUnit
 import app.traced_it.data.extensions.toTwoDigitString
 import app.traced_it.testing.TestClock
 import app.traced_it.ui.components.TestTags
@@ -56,10 +60,6 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 @RunWith(AndroidJUnit4::class)
 @Config(
@@ -298,7 +298,7 @@ abstract class BaseRobotTest {
     protected fun onDetailUnitChoice(amountUnit: EntryUnit, choiceName: String): SemanticsNodeInteraction =
         composeRule.onNode(
             hasTestTag(TestTags.entryDetailUnitChoice(amountUnit)) and isEnabled() and
-                hasText(choiceName)
+                (hasText(choiceName) or hasContentDescription(choiceName))
         )
 
     protected fun onDetailUnitChoices(amountUnit: EntryUnit): SemanticsNodeInteractionCollection =
@@ -360,23 +360,43 @@ abstract class BaseRobotTest {
     protected val entryWithClothingSizeUnit = Entry(
         amount = 1.0,
         amountUnit = ClothingSizeUnit,
-        content = "Coconut",
+        content = "Clementine",
         createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
         uid = 2,
+    )
+    protected val entryWithColorUnit = Entry(
+        amount = 2.0,
+        amountUnit = ColorUnit,
+        content = "Coconut",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 3,
     )
     protected val entryWithDoubleUnit = Entry(
         amount = 3.14,
         amountUnit = DoubleUnit,
         content = "Dewberry",
-        createdAt = now.toInstant(timeZone).minus(1.days).minus(1.hours).minus(1.minutes)
-            .toEpochMilliseconds(),
-        uid = 3,
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 4,
+    )
+    protected val entryWithEmoticonUnit = Entry(
+        amount = 4.0,
+        amountUnit = EmoticonUnit,
+        content = "Emblic",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 5,
     )
     protected val entryWithFractionUnit = Entry(
         amount = 0.5,
         amountUnit = FractionUnit,
         content = "Fig",
-        createdAt = now.toInstant(timeZone).minus(3.seconds).toEpochMilliseconds(),
-        uid = 4,
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 6,
+    )
+    protected val entryWithStarUnit = Entry(
+        amount = 5.0,
+        amountUnit = StarUnit,
+        content = "Strawberry",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 7,
     )
 }

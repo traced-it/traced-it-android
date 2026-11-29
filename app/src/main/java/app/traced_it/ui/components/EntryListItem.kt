@@ -32,13 +32,16 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
@@ -60,17 +64,26 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import app.traced_it.R
+import app.traced_it.data.database.ColorUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.Entry
+import app.traced_it.data.database.StarUnit
 import app.traced_it.data.di.defaultFakeEntries
 import app.traced_it.ui.theme.AppTheme
 import app.traced_it.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 sealed interface EntryListItem {
@@ -196,125 +209,135 @@ fun EntryListItem(
         }
     }
 
-    Box(
-        modifier
-            .background(containerColor)
-            .clipToBounds(),
-    ) {
-        Row(
-            Modifier
-                .drawBehind {
-                    drawRect(animatedBackground.value)
-                }
-                .selectable(
-                    selected,
-                    enabled = !readOnly,
-                    onClick = {
-                        onFocus()
-                        onToggle(!selected)
-                    }
-                )
-                .fillMaxWidth()
-                .padding(horizontal = Spacing.windowPadding, vertical = Spacing.medium)
-                .offset {
-                    IntOffset(x = (draggableState.requireOffset() / resistance).roundToInt(), y = 0)
-                }
-                .anchoredDraggable(
-                    draggableState,
-                    orientation = Orientation.Horizontal,
-                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(
-                        draggableState,
-                        positionalThreshold = { distance -> distance * 0.5f },
-                    ),
-                )
-                .testTag(TestTags.ENTRY_LIST_ITEM),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
+    CompositionLocalProvider(LocalContentColor provides contentColor) {
+        Box(
+            modifier
+                .background(containerColor)
+                .clipToBounds(),
         ) {
-            Text(
-                entry.formatContentWithAmount(resources),
+            Row(
                 Modifier
-                    .weight(1f)
-                    .testTag(TestTags.ENTRY_LIST_ITEM_CONTENT),
-                color = contentColor,
-            )
-            Text(
-                if (selected) {
-                    entry.formatExactTime(resources, locale, timeZone)
-                } else {
-                    entry.formatRelativeTime(resources, now, locale, timeZone)
-                },
-                Modifier.testTag(TestTags.ENTRY_LIST_ITEM_TIME),
-                color = contentColor,
-            )
-            Button(
-                onClick = onRepeat,
-                modifier = Modifier
-                    .size(Spacing.listButtonSize)
-                    .testTag(TestTags.ENTRY_LIST_ITEM_REPEAT),
-                enabled = !readOnly,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                contentPadding = PaddingValues.Zero,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.list_item_add),
-                )
-            }
-        }
-        Box(Modifier.matchParentSize()) {
-            IconButton(
-                {
-                    coroutineScope.launch {
-                        draggableState.snapTo(DragValue.Center)
+                    .drawBehind {
+                        drawRect(animatedBackground.value)
                     }
-                    onUpdate()
-                },
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .width(Spacing.swipeActionWidth)
-                    .fillMaxHeight()
+                    .selectable(
+                        selected,
+                        enabled = !readOnly,
+                        onClick = {
+                            onFocus()
+                            onToggle(!selected)
+                        }
+                    )
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.windowPadding, vertical = Spacing.medium)
                     .offset {
-                        IntOffset(x = (draggableState.requireOffset() / resistance).roundToInt() - actionWidthPx, y = 0)
+                        IntOffset(x = (draggableState.requireOffset() / resistance).roundToInt(), y = 0)
                     }
-                    .background(MaterialTheme.colorScheme.tertiary)
-                    .testTag(TestTags.ENTRY_LIST_ITEM_UPDATE),
-                enabled = !readOnly,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onTertiary),
+                    .anchoredDraggable(
+                        draggableState,
+                        orientation = Orientation.Horizontal,
+                        flingBehavior = AnchoredDraggableDefaults.flingBehavior(
+                            draggableState,
+                            positionalThreshold = { distance -> distance * 0.5f },
+                        ),
+                    )
+                    .testTag(TestTags.ENTRY_LIST_ITEM),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Edit,
-                    contentDescription = stringResource(R.string.list_item_update),
+                entry.amountUnit.EntryText(
+                    entry.content,
+                    entry.amount,
+                    Modifier
+                        .weight(1f)
+                        .testTag(TestTags.ENTRY_LIST_ITEM_CONTENT),
                 )
+                Text(
+                    if (selected) {
+                        entry.formatExactTime(resources, locale, timeZone)
+                    } else {
+                        entry.formatRelativeTime(resources, now, locale, timeZone)
+                    },
+                    Modifier.testTag(TestTags.ENTRY_LIST_ITEM_TIME),
+                )
+                Button(
+                    onClick = onRepeat,
+                    modifier = Modifier
+                        .size(Spacing.listButtonSize)
+                        .testTag(TestTags.ENTRY_LIST_ITEM_REPEAT),
+                    enabled = !readOnly,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    contentPadding = PaddingValues.Zero,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.list_item_add),
+                    )
+                }
             }
-            IconButton(
-                {
-                    coroutineScope.launch {
-                        draggableState.snapTo(DragValue.Center)
-                    }
-                    onDelete()
-                },
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(Spacing.swipeActionWidth)
-                    .fillMaxHeight()
-                    .offset {
-                        IntOffset(x = (draggableState.requireOffset() / resistance).roundToInt() + actionWidthPx, y = 0)
-                    }
-                    .background(MaterialTheme.colorScheme.error)
-                    .testTag(TestTags.ENTRY_LIST_ITEM_DELETE),
-                enabled = !readOnly,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onError),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Delete,
-                    contentDescription = stringResource(R.string.list_item_delete),
-                )
+            Box(Modifier.matchParentSize()) {
+                IconButton(
+                    {
+                        coroutineScope.launch {
+                            draggableState.snapTo(DragValue.Center)
+                        }
+                        onUpdate()
+                    },
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .width(Spacing.swipeActionWidth)
+                        .fillMaxHeight()
+                        .offset {
+                            IntOffset(
+                                x = (draggableState.requireOffset() / resistance).roundToInt() - actionWidthPx,
+                                y = 0
+                            )
+                        }
+                        .background(MaterialTheme.colorScheme.tertiary)
+                        .testTag(TestTags.ENTRY_LIST_ITEM_UPDATE),
+                    enabled = !readOnly,
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onTertiary),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = stringResource(R.string.list_item_update),
+                    )
+                }
+                FilledIconButton(
+                    {
+                        coroutineScope.launch {
+                            draggableState.snapTo(DragValue.Center)
+                        }
+                        onDelete()
+                    },
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(Spacing.swipeActionWidth)
+                        .fillMaxHeight()
+                        .offset {
+                            IntOffset(
+                                x = (draggableState.requireOffset() / resistance).roundToInt() + actionWidthPx,
+                                y = 0
+                            )
+                        }
+                        .testTag(TestTags.ENTRY_LIST_ITEM_DELETE),
+                    enabled = !readOnly,
+                    shape = RectangleShape,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.list_item_delete),
+                    )
+                }
             }
         }
     }
@@ -337,6 +360,8 @@ fun EntryHeading(entry: Entry, locale: Locale, timeZone: TimeZone) {
         style = MaterialTheme.typography.bodyMedium,
     )
 }
+
+// Previews
 
 @Preview(showBackground = true)
 @Composable
@@ -411,6 +436,87 @@ private fun DefaultPreview() {
                     locale = locale,
                     now = now,
                     odd = false,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = ColorUnit,
+                        content = "Color",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 3)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 10,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = EmoticonUnit,
+                        content = "Emoticon",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 2)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 11,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = false,
+                    readOnly = false,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 3.0,
+                        amountUnit = StarUnit,
+                        content = "Star",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 1)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 12,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
                     readOnly = false,
                     timeZone = timeZone,
                     onDelete = {},
@@ -498,6 +604,87 @@ private fun ReadOnlyPreview() {
                     locale = locale,
                     now = now,
                     odd = false,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 4.0,
+                        amountUnit = ColorUnit,
+                        content = "Color",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 3)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 10,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 5.0,
+                        amountUnit = EmoticonUnit,
+                        content = "Emoticon",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 2)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 11,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = false,
+                    readOnly = true,
+                    timeZone = timeZone,
+                    onDelete = {},
+                    onFinishHighlight = {},
+                    onFocus = {},
+                    onRepeat = {},
+                    onToggle = {},
+                    onUpdate = {},
+                )
+                EntryListItem(
+                    entry = Entry(
+                        amount = 3.0,
+                        amountUnit = StarUnit,
+                        content = "Star",
+                        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                            .minus(DatePeriod(days = 1))
+                            .atTime(9, 1)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
+                        uid = 12,
+                    ),
+                    isFocused = { false },
+                    isHighlighted = { false },
+                    isSelected = { false },
+                    locale = locale,
+                    now = now,
+                    odd = true,
                     readOnly = true,
                     timeZone = timeZone,
                     onDelete = {},

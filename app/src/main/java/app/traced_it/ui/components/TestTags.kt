@@ -52,4 +52,5 @@ object TestTags {
     const val ENTRY_LIST_SELECTED_UPDATE = "entry_list_selected_update"
     const val ENTRY_LIST_TITLE = "entry_list_title"
     fun entryListFilterStatus(itemCount: Int, totalCount: Int) = "entry_list_filter_status_${itemCount}_${totalCount}"
+    fun entryListItemColor(value: Double) = "entry_list_item_color_${value}"
 }

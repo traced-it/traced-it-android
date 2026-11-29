@@ -14,10 +14,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.util.Calendar
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class ListFlowPagingSource<T : Any>(
     private val listFlow: Flow<List<T>>,
@@ -248,96 +256,73 @@ class FakeEntryRepository @Inject constructor(
     }
 }
 
-// Use java.util.Calendar for compatibility with API 25
-
 val demoEntries = listOf(
     Entry(
         amount = 4.0,
         amountUnit = ClothingSizeUnit,
         content = "Dewberry",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.SECOND, -30)
-            time.time
-        },
+        createdAt = Clock.System.now().minus(30.seconds).toEpochMilliseconds(),
         uid = 1,
     ),
     Entry(
         amount = 0.0,
         amountUnit = NoneUnit,
         content = "Watered plants",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.MINUTE, -9)
-            time.time
-        },
+        createdAt = Clock.System.now().minus(9.minutes).toEpochMilliseconds(),
         uid = 2,
     ),
     Entry(
         amount = 25.0,
         amountUnit = NoneUnit,
         content = "Woke up",
-        createdAt = Calendar.getInstance().run {
-            set(Calendar.HOUR_OF_DAY, 7)
-            set(Calendar.MINUTE, 30)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .atTime(7, 30)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 3,
     ),
     Entry(
         amount = 0.5,
         amountUnit = FractionUnit,
         content = "Sleeping pill",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, -1)
-            set(Calendar.HOUR_OF_DAY, 23)
-            set(Calendar.MINUTE, 10)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .minus(DatePeriod(days = 1))
+            .atTime(23, 10)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 4,
     ),
     Entry(
         amount = 35.0,
         amountUnit = DoubleUnit,
         content = "Pull-ups",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, -1)
-            set(Calendar.HOUR_OF_DAY, 9)
-            set(Calendar.MINUTE, 59)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .minus(DatePeriod(days = 1))
+            .atTime(9, 59)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 5,
     ),
     Entry(
         amount = 50.0,
         amountUnit = DoubleUnit,
         content = "Squats",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, -1)
-            set(Calendar.HOUR_OF_DAY, 9)
-            set(Calendar.MINUTE, 27)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .minus(DatePeriod(days = 1))
+            .atTime(9, 27)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 6,
     ),
     Entry(
         amount = 0.0,
         amountUnit = NoneUnit,
         content = "Started using traced it",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, -1)
-            set(Calendar.HOUR_OF_DAY, 9)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .minus(DatePeriod(days = 1))
+            .atTime(9, 0)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 7,
     ),
 )
@@ -352,24 +337,18 @@ val defaultFakeEntries = listOf(
             accelerates UI development on Android. Quickly bring your app to life with less code, powerful tools, and
             intuitive Kotlin APIs.
         """.trimIndent(),
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, -50)
-            set(Calendar.HOUR_OF_DAY, 16)
-            set(Calendar.MINUTE, 3)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            time.time
-        },
+        createdAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            .minus(DatePeriod(days = 50))
+            .atTime(16, 3)
+            .toInstant(TimeZone.currentSystemDefault())
+            .toEpochMilliseconds(),
         uid = 8,
     ),
     Entry(
         amount = 0.0,
         amountUnit = NoneUnit,
         content = "Future",
-        createdAt = Calendar.getInstance().run {
-            add(Calendar.DAY_OF_MONTH, 1)
-            time.time
-        },
+        createdAt = Clock.System.now().plus(24.hours).toEpochMilliseconds(),
         uid = 9,
     ),
 )

@@ -39,23 +39,16 @@ data class Entry(
 ) {
     val createdAtInstant by lazy { Instant.fromEpochMilliseconds(createdAt) }
 
-    fun formatContentWithAmount(resources: Resources): String =
+    fun formatContentWithAmountAndCreatedAt(resources: Resources, locale: Locale, timeZone: TimeZone): String =
         buildString {
             append(content)
-            if (amountUnit != NoneUnit) {
-                append(" (")
-                append(amountUnit.format(resources, amount))
-                append(")")
+            amountUnit.format(resources, amount).takeIf { it.isNotEmpty() }?.let {
+                append(" ($it)")
             }
-        }
-
-    fun formatContentWithAmountAndCreatedAt(resources: Resources, locale: Locale, timeZone: TimeZone): String =
-        resources.getString(
-            R.string.entry_formatted_content_with_amount_and_created_at,
-            formatContentWithAmount(resources),
+            append(", ")
             dateTimeFormatter.withLocale(locale)
                 .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
-        )
+        }
 
     fun dateEquals(other: Entry, timeZone: TimeZone): Boolean =
         createdAtInstant.toLocalDateTime(timeZone).date == other.createdAtInstant.toLocalDateTime(timeZone).date

@@ -55,12 +55,7 @@ fun StyledTextField(
     // If color is not provided via the text style, use content color as a default
     val textColor = textStyle.color.takeOrElse {
         val focused = interactionSource.collectIsFocusedAsState().value
-        when {
-            !enabled -> colors.disabledTextColor
-            isError -> colors.errorTextColor
-            focused -> colors.focusedTextColor
-            else -> colors.unfocusedTextColor
-        }
+        colors.textColor(enabled, isError, focused)
     }
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
 
@@ -71,7 +66,7 @@ fun StyledTextField(
             minHeight = TextFieldDefaults.MinHeight,
         ),
         textStyle = mergedTextStyle,
-        cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
+        cursorBrush = SolidColor(colors.cursorColor(isError)),
         keyboardOptions = keyboardOptions,
         lineLimits = lineLimits,
         interactionSource = interactionSource,

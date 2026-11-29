@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 androidToolsDesugar = "2.1.5"
 androidxComposeMaterial3 = "1.5.0"
 androidxComposeMaterial3Adaptive = "1.3.0"
