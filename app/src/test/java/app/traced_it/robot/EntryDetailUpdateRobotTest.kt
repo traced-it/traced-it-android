@@ -205,6 +205,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Check list
+        waitForListItem("Dewberry edited (M)")
         onListItem(
             "Dewberry edited (M)",
             createdAt = createdAt.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3),

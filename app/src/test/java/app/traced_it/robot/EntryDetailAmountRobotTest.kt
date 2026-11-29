@@ -502,9 +502,47 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when star unit choice is clicked, then choices with lower number of stars have black star as text`() {
+    fun `when the selected unit is changed and the insert button is clicked, then the default unit is the previously selected unit`() {
         launch()
 
+        // Click insert
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Change unit
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
+        composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(ColorUnit)).performClick()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Click insert
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Check unit
+        onDetailUnitChoices(ColorUnit).assertCountEquals(5).assertAll(isNotSelected())
+    }
+
+    @Test
+    fun `when the repeat button is clicked and the insert button is clicked, then the default unit is the previously selected unit`() {
+        runBlocking {
+            entryRepository.insert(entryWithEmoticonUnit)
+        }
+        launch()
+
+        // Click repeat
+        waitForListItem("Emblic \uD83D\uDE01")
+        onListItemRepeatButton("Emblic \uD83D\uDE01").performClick()
+        // Dismiss detail
+        waitForDetail()
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+
+        // Click insert
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Check unit
+        onDetailUnitChoices(EmoticonUnit).assertCountEquals(5).assertAll(isNotSelected())
+    }
+
+    @Test
+    fun `when star unit choice is clicked, then choices with lower number of stars have black star as text`() {
+        launch()
         // Click insert
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()

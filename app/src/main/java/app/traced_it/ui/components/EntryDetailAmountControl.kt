@@ -102,6 +102,11 @@ fun EntryDetailAmountControl(
         mutableStateOf(initialAmountUnit.toActiveUnit(defaultUnit))
     }
 
+    // Set default unit to the selected unit, including immediately after the form loads
+    LaunchedEffect(selectedUnit) {
+        onSetDefaultUnit(selectedUnit)
+    }
+
     /**
      * Selected choice of the selected unit.
      *
@@ -179,8 +184,6 @@ fun EntryDetailAmountControl(
                                 // observation of the amount field doesn't get triggered if the amount was already
                                 // empty.
                                 onSetAmountAndUnit(NoneUnit.default, NoneUnit)
-
-                                onSetDefaultUnit(activeUnit)
                             },
                             modifier = Modifier.testTag(TestTags.entryDetailUnitMenuItem(activeUnit)),
                             enabled = enabled,
