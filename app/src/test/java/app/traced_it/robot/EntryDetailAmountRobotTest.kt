@@ -28,9 +28,9 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         launch()
 
         // Clothing size: Click update
-        waitForListItem("Coconut (S)")
-        onListItem("Coconut (S)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (S)").performClick()
+        waitForListItem("Clementine (S)")
+        onListItem("Clementine (S)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (S)").performClick()
         // Clothing size: Check unit
         waitForDetail()
         onDetailUnitChoice(ClothingSizeUnit, "S").assertIsSelected()
@@ -131,9 +131,9 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         launch()
 
         // Clothing size: Click update
-        waitForListItem("Coconut (S)")
-        onListItem("Coconut (S)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (S)").performClick()
+        waitForListItem("Clementine (S)")
+        onListItem("Clementine (S)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (S)").performClick()
         // Clothing size: Change unit to double
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -144,8 +144,8 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
 
         // Clothing size: Click update
-        onListItem("Coconut (S)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (S)").performClick()
+        onListItem("Clementine (S)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (S)").performClick()
         // Clothing size: Change unit to fraction
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -210,7 +210,7 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Change content
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Coconut")
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Clementine")
         // Change unit to clothing size (first to double, because clothing size is the default)
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
@@ -219,8 +219,8 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
-        waitForListItem("Coconut")
-        onListItem("Coconut").assertExists()
+        waitForListItem("Clementine")
+        onListItem("Clementine").assertExists()
 
         // Click insert
         waitForList()
@@ -259,7 +259,7 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Change content
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Coconut")
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Clementine")
         // Change unit to clothing size (first to double, because clothing size is the default)
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()
@@ -270,8 +270,8 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
-        waitForListItem("Coconut (XL)")
-        onListItem("Coconut (XL)").assertExists()
+        waitForListItem("Clementine (XL)")
+        onListItem("Clementine (XL)").assertExists()
 
         // Click insert
         waitForList()
@@ -316,9 +316,9 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         launch()
 
         // Clothing size: Click update
-        waitForListItem("Coconut (S)")
-        onListItem("Coconut (S)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (S)").performClick()
+        waitForListItem("Clementine (S)")
+        onListItem("Clementine (S)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (S)").performClick()
         // Clothing size: Change unit to double
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -326,8 +326,8 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Clothing size: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Clothing size: Check list
-        waitForListItem("Coconut")
-        onListItem("Coconut").assertExists()
+        waitForListItem("Clementine")
+        onListItem("Clementine").assertExists()
 
         // Double: Click update
         onListItem("Dewberry (3.14)").swipeListItemRight()
@@ -364,9 +364,9 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         launch()
 
         // Clothing size: Click update
-        waitForListItem("Coconut (S)")
-        onListItem("Coconut (S)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (S)").performClick()
+        waitForListItem("Clementine (S)")
+        onListItem("Clementine (S)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (S)").performClick()
         // Clothing size: Change unit to double
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -376,12 +376,12 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Clothing size: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Clothing size: Check list
-        waitForListItem("Coconut (7.89)")
-        onListItem("Coconut (7.89)").assertExists()
+        waitForListItem("Clementine (7.89)")
+        onListItem("Clementine (7.89)").assertExists()
 
         // Double: Click update
-        onListItem("Coconut (7.89)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (7.89)").performClick()
+        onListItem("Clementine (7.89)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (7.89)").performClick()
         // Double: Change unit to fraction
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -391,12 +391,12 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Double: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Double: Check list
-        waitForListItem("Coconut (¼)")
-        onListItem("Coconut (¼)").assertExists()
+        waitForListItem("Clementine (¼)")
+        onListItem("Clementine (¼)").assertExists()
 
         // Fraction: Click update
-        onListItem("Coconut (¼)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (¼)").performClick()
+        onListItem("Clementine (¼)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (¼)").performClick()
         // Fraction: Change unit to clothing size
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -406,12 +406,12 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Fraction: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Fraction: Check list
-        waitForListItem("Coconut (XL)")
-        onListItem("Coconut (XL)").assertExists()
+        waitForListItem("Clementine (XL)")
+        onListItem("Clementine (XL)").assertExists()
 
         // Clothing size: Click update
-        onListItem("Coconut (XL)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (XL)").performClick()
+        onListItem("Clementine (XL)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (XL)").performClick()
         // Clothing size: Change unit to fraction
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -421,12 +421,12 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Clothing size: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Clothing size: Check list
-        waitForListItem("Coconut (¼)")
-        onListItem("Coconut (¼)").assertExists()
+        waitForListItem("Clementine (¼)")
+        onListItem("Clementine (¼)").assertExists()
 
         // Fraction: Click update
-        onListItem("Coconut (¼)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (¼)").performClick()
+        onListItem("Clementine (¼)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (¼)").performClick()
         // Fraction: Change unit to double
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -436,12 +436,12 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Fraction: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Fraction: Check list
-        waitForListItem("Coconut (7.89)")
-        onListItem("Coconut (7.89)").assertExists()
+        waitForListItem("Clementine (7.89)")
+        onListItem("Clementine (7.89)").assertExists()
 
         // Double: Click update
-        onListItem("Coconut (7.89)").swipeListItemRight()
-        onListItemUpdateButton("Coconut (7.89)").performClick()
+        onListItem("Clementine (7.89)").swipeListItemRight()
+        onListItemUpdateButton("Clementine (7.89)").performClick()
         // Double: Change unit to clothing size
         waitForDetail()
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
@@ -451,8 +451,8 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         // Double: Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Double: Check list
-        waitForListItem("Coconut (XL)")
-        onListItem("Coconut (XL)").assertExists()
+        waitForListItem("Clementine (XL)")
+        onListItem("Clementine (XL)").assertExists()
     }
 
     @Test
@@ -463,7 +463,7 @@ class EntryDetailAmountRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Change content
-        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Coconut")
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_CONTENT).performTextInput("Clementine")
         // Change unit to clothing size (first to double, because clothing size is the default)
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_UNIT_MENU).performClick()
         composeRule.onNodeWithTag(TestTags.entryDetailUnitMenuItem(DoubleUnit)).performClick()

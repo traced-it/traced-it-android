@@ -28,11 +28,14 @@ import app.traced_it.MainScreenTestActivity
 import app.traced_it.data.DefaultEntryRepository
 import app.traced_it.data.database.AppDatabase
 import app.traced_it.data.database.ClothingSizeUnit
+import app.traced_it.data.database.ColorUnit
 import app.traced_it.data.database.DoubleUnit
+import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryUnit
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
+import app.traced_it.data.database.StarUnit
 import app.traced_it.data.extensions.toTwoDigitString
 import app.traced_it.testing.TestClock
 import app.traced_it.ui.components.TestTags
@@ -360,9 +363,16 @@ abstract class BaseRobotTest {
     protected val entryWithClothingSizeUnit = Entry(
         amount = 1.0,
         amountUnit = ClothingSizeUnit,
-        content = "Coconut",
+        content = "Clementine",
         createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
         uid = 2,
+    )
+    protected val entryWithColorUnit = Entry(
+        amount = 2.0,
+        amountUnit = ColorUnit,
+        content = "Coconut",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 3,
     )
     protected val entryWithDoubleUnit = Entry(
         amount = 3.14,
@@ -370,13 +380,27 @@ abstract class BaseRobotTest {
         content = "Dewberry",
         createdAt = now.toInstant(timeZone).minus(1.days).minus(1.hours).minus(1.minutes)
             .toEpochMilliseconds(),
-        uid = 3,
+        uid = 4,
+    )
+    protected val entryWithEmoticonUnit = Entry(
+        amount = 4.0,
+        amountUnit = EmoticonUnit,
+        content = "Emblic",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 5,
     )
     protected val entryWithFractionUnit = Entry(
         amount = 0.5,
         amountUnit = FractionUnit,
         content = "Fig",
         createdAt = now.toInstant(timeZone).minus(3.seconds).toEpochMilliseconds(),
-        uid = 4,
+        uid = 6,
+    )
+    protected val entryWithStarUnit = Entry(
+        amount = 5.0,
+        amountUnit = StarUnit,
+        content = "Strawberry",
+        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+        uid = 7,
     )
 }

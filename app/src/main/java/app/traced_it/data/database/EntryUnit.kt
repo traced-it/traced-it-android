@@ -5,28 +5,39 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.traced_it.R
 import app.traced_it.data.extensions.toDoubleOrNull
+import app.traced_it.ui.components.TestTags
 import app.traced_it.ui.theme.Blue
 import app.traced_it.ui.theme.Darkest
 import app.traced_it.ui.theme.Green
@@ -47,8 +58,8 @@ interface EntryUnitChoice {
     fun getName(resources: Resources): String
 
     @Composable
-    fun EntryText(content: String, modifier: Modifier, color: Color) {
-        Text("$content (${getName(LocalResources.current)})", modifier, color)
+    fun EntryText(content: String, modifier: Modifier) {
+        Text("$content (${getName(LocalResources.current)})", modifier)
     }
 
     @Composable
@@ -93,10 +104,10 @@ sealed interface EntryUnit {
     fun deserialize(value: String): Double = value.toDoubleOrNull() ?: default
 
     @Composable
-    fun EntryText(content: String, value: Double, modifier: Modifier, color: Color) {
+    fun EntryText(content: String, value: Double, modifier: Modifier) {
         choices?.findByValue(value)
-            ?.apply { EntryText(content, modifier, color) }
-            ?: Text("$content (${format(LocalResources.current, value)})", modifier, color)
+            ?.apply { EntryText(content, modifier) }
+            ?: Text("$content (${format(LocalResources.current, value)})", modifier)
     }
 
     companion object {
@@ -157,30 +168,42 @@ data object ClothingSizeUnit : ActiveEntryUnit {
 }
 
 interface ColorUnitChoice : EntryUnitChoice {
-    val color: Color
+    val containerColor: Color
+    val contentColor: Color get() = Darkest
 
     @Composable
-    override fun EntryText(content: String, modifier: Modifier, color: Color) {
+    override fun EntryText(content: String, modifier: Modifier) {
+        val density = LocalDensity.current
+        val textMeasurer = rememberTextMeasurer()
+        val inlineContentText = getName(LocalResources.current)
+        val inlineContentStyle =
+            MaterialTheme.typography.labelSmall.copy(lineHeight = LocalTextStyle.current.lineHeight)
+        val inlineContentSize = remember { textMeasurer.measure(inlineContentText, inlineContentStyle).size }
+        val inlineContentHorizontalPadding = 5.dp
         Text(
             buildAnnotatedString {
                 append("$content ")
-                appendInlineContent(INLINE_CONTENT_ID)
-                append(" (${getName(LocalResources.current)})")
+                appendInlineContent(INLINE_CONTENT_ID, inlineContentText)
             },
             modifier,
-            color,
             inlineContent = mapOf(
                 INLINE_CONTENT_ID to InlineTextContent(
                     Placeholder(
-                        width = 1.em,
-                        height = 1.em,
-                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
+                        width = with(density) { (inlineContentSize.width + 2 * inlineContentHorizontalPadding.toPx()).toSp() },
+                        height = with(density) { inlineContentSize.height.toSp() },
+                        placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
                     )
-                ) {
-                    Box(
+                ) { alternateText ->
+                    Text(
+                        alternateText,
                         Modifier
                             .fillMaxSize()
-                            .background(this.color, MaterialTheme.shapes.extraSmall)
+                            .background(containerColor, MaterialTheme.shapes.extraSmall)
+                            .padding(horizontal = inlineContentHorizontalPadding)
+                            .semantics { hideFromAccessibility() }
+                            .testTag(TestTags.entryListItemColor(value)),
+                        color = contentColor,
+                        style = inlineContentStyle,
                     )
                 }
             ),
@@ -192,12 +215,12 @@ interface ColorUnitChoice : EntryUnitChoice {
         Box(
             Modifier
                 .size(Spacing.inputHeight * 0.75f)
-                .background(color, MaterialTheme.shapes.extraSmall),
+                .background(containerColor, MaterialTheme.shapes.extraSmall),
             contentAlignment = Alignment.BottomCenter,
         ) {
             Text(
                 getName(LocalResources.current),
-                color = Darkest,
+                color = contentColor,
                 style = MaterialTheme.typography.labelSmall,
             )
         }
@@ -215,31 +238,31 @@ data object ColorUnit : ActiveEntryUnit {
         persistentListOf(
             object : ColorUnitChoice {
                 override val value = 0.0
-                override val color = Red
+                override val containerColor = Red
 
                 override fun getName(resources: Resources) = resources.getString(R.string.entry_unit_color_red)
             },
             object : ColorUnitChoice {
                 override val value = 1.0
-                override val color = Orange
+                override val containerColor = Orange
 
                 override fun getName(resources: Resources) = resources.getString(R.string.entry_unit_color_orange)
             },
             object : ColorUnitChoice {
                 override val value = 2.0
-                override val color = Yellow
+                override val containerColor = Yellow
 
                 override fun getName(resources: Resources) = resources.getString(R.string.entry_unit_color_yellow)
             },
             object : ColorUnitChoice {
                 override val value = 3.0
-                override val color = Green
+                override val containerColor = Green
 
                 override fun getName(resources: Resources) = resources.getString(R.string.entry_unit_color_green)
             },
             object : ColorUnitChoice {
                 override val value = 4.0
-                override val color = Blue
+                override val containerColor = Blue
 
                 override fun getName(resources: Resources) = resources.getString(R.string.entry_unit_color_blue)
             },
@@ -258,8 +281,8 @@ data object DoubleUnit : ActiveEntryUnit {
 
 interface EmoticonUnitChoice : EntryUnitChoice {
     @Composable
-    override fun EntryText(content: String, modifier: Modifier, color: Color) {
-        Text("$content ${getName(LocalResources.current)}", modifier, color)
+    override fun EntryText(content: String, modifier: Modifier) {
+        Text("$content ${getName(LocalResources.current)}", modifier)
     }
 
     @Composable
@@ -360,18 +383,34 @@ interface StarUnitChoice : EntryUnitChoice {
     override fun getName(resources: Resources) =
         try {
             resources.getString(R.string.entry_unit_star_yes).repeat(value.toInt()) +
-                resources.getString(R.string.entry_unit_star_no).repeat(5 - value.toInt())
+                resources.getString(R.string.entry_unit_star_no).repeat(MAX_VALUE - value.toInt())
         } catch (_: IllegalStateException) {
             value.toString()
         }
 
     @Composable
-    override fun EntryText(content: String, modifier: Modifier, color: Color) {
-        Text("$content ${getName(LocalResources.current)}", modifier, color)
+    private fun getContentDescription(selectedValue: Double?): String {
+        val selectedValue = selectedValue?.toInt() ?: 0
+        return pluralStringResource(
+            R.plurals.entry_unit_star_description,
+            selectedValue,
+            selectedValue,
+            MAX_VALUE
+        )
+    }
+
+    @Composable
+    override fun EntryText(content: String, modifier: Modifier) {
+        val contentDescription = getContentDescription(value)
+        Text(
+            "$content ${getName(LocalResources.current)}",
+            modifier.semantics { this.contentDescription = "$content, $contentDescription" },
+        )
     }
 
     @Composable
     override fun Value(selectedValue: Double?) {
+        val contentDescription = getContentDescription(selectedValue)
         Text(
             stringResource(
                 if (selectedValue != null && selectedValue >= value) {
@@ -380,9 +419,15 @@ interface StarUnitChoice : EntryUnitChoice {
                     R.string.entry_unit_star_no
                 }
             ),
-            Modifier.offset(y = (-3).dp),
+            Modifier
+                .offset(y = (-3).dp)
+                .clearAndSetSemantics { this.contentDescription = contentDescription },
             fontSize = 36.sp,
         )
+    }
+
+    companion object {
+        const val MAX_VALUE = 5
     }
 }
 
@@ -461,8 +506,8 @@ data object NoneUnit : EntryUnit {
     override fun parse(resources: Resources, value: String) = default
 
     @Composable
-    override fun EntryText(content: String, value: Double, modifier: Modifier, color: Color) {
-        Text(content, modifier, color)
+    override fun EntryText(content: String, value: Double, modifier: Modifier) {
+        Text(content, modifier)
     }
 }
 

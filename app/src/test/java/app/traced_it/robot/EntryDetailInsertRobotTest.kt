@@ -43,7 +43,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Change detail
-        onDetailContent().performTextInput("Coconut")
+        onDetailContent().performTextInput("Clementine")
         onDetailUnitChoice(ClothingSizeUnit, "M").performClick()
         onDetailCreatedAtDate().performScrollTo().performVerticalScroll(3)
         onDetailCreatedAtHour().performVerticalScroll(-3)
@@ -52,7 +52,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
         onListItem(
-            "Coconut (M)",
+            "Clementine (M)",
             createdAt = now.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3)
         ).assertExists()
     }
@@ -64,7 +64,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Change detail
-        onDetailContent().performTextInput("Coconut")
+        onDetailContent().performTextInput("Clementine")
         onDetailUnitChoice(ClothingSizeUnit, "M").performClick()
         onDetailCreatedAtDate().performScrollTo().performVerticalScroll(-3)
         onDetailCreatedAtHour().performVerticalScroll(-3)

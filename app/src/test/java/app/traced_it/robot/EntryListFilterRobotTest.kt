@@ -363,7 +363,6 @@ class EntryListFilterRobotTest : BaseRobotTest() {
             performTextInput("entry")
         }
         // Check list
-        println(composeRule.onRoot().printToString())
         onListItem("Entry 0 minutes ago").assertIsDisplayed()
         onListItem("Entry 2 minutes ago").assertIsDisplayed()
         onListItem("Entry 4 minutes ago").assertIsDisplayed()

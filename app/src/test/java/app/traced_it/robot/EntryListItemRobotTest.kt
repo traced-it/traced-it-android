@@ -66,7 +66,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
         launch()
         // Check list
         waitForListTitle(totalCount = 3)
-        onListItem("Coconut (S)", secondsAgo = 3).assertExists()
+        onListItem("Clementine (S)", secondsAgo = 3).assertExists()
         onListItem("Dewberry (3.14)", minutesAgo = 2).assertExists()
         onListItem("Fig (½)", hoursAgo = 1, minutesAgo = 30).assertExists()
         onListHeading().assertDoesNotExist()
@@ -95,11 +95,59 @@ class EntryListItemRobotTest : BaseRobotTest() {
         // Check list
         waitForListTitle(totalCount = 3)
         onListHeading(now.date.minus(DatePeriod(days = 1))).assertExists()
-        onListItem("Coconut (S)", hoursAgo = 2).assertExists()
+        onListItem("Clementine (S)", hoursAgo = 2).assertExists()
         onListItem("Dewberry (3.14)", hoursAgo = 8).assertExists()
         onListHeading(now.date.minus(DatePeriod(days = 2))).assertExists()
         onListItem("Fig (½)", createdAt = now.toInstant(timeZone).minus(48.hours).toLocalDateTime(timeZone))
             .assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with a clothing size unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithClothingSizeUnit) }
+        launch()
+        // Check list
+        onListItem("Clementine (S)").assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with a color unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithColorUnit) }
+        launch()
+        // Check list
+        onListItem("Coconut yellow").assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with a double unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithDoubleUnit) }
+        launch()
+        // Check list
+        onListItem("Dewberry (3.14)").assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with an emoticon unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithEmoticonUnit) }
+        launch()
+        // Check list
+        onListItem("Emblic \uD83D\uDE01").assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with a fraction unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithFractionUnit) }
+        launch()
+        // Check list
+        onListItem("Fig (½)").assertExists()
+    }
+
+    @Test
+    fun `when there is an entry with a star unit, then the list shows an item with the unit`() {
+        runBlocking { entryRepository.insert(entryWithStarUnit) }
+        launch()
+        // Check list
+        onListItem("Strawberry ★★★★★").assertExists()
     }
 
     @Test
