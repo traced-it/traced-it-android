@@ -14,7 +14,7 @@
     <string name="list_menu_delete_all">Удалить все</string>
     <string name="list_title">Ваши заметки (%1$d)</string>
     <string name="list_add">Добавить заметку</string>
-    <string name="list_item_add">Добавить новую заметку с тем же текстом</string>
+    <string name="list_item_add">Добавить новую заметку с тем же текстом</string>
     <string name="list_delete_all_dialog_title">Удалить все заметки?</string>
     <string name="list_delete_all_dialog_text">Вы собираетесь удалить все заметки</string>
     <string name="list_delete_all_dialog_confirm">Удалить все</string>

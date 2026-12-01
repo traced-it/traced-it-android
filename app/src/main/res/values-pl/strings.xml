@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_app_icon_content_description">Ikona aplikacji</string>
-    <string name="about_text"><![CDATA[<p>v%2$s</p><br><p><i>%1$s</i> jest niekomercyjną aplikacją stworzoną przez troje przyjaciół dla przyjemności.</p><br><p>Czy zechciał(a)byś podzielić się z&#160;nami, jak z niej korzystasz? Napisz do nas <a href="mailto:android@traced-it.app">maila</a>.</p><br><p>Czy coś się u&#160;Ciebie nie sprawdza lub masz pomysły na udoskonalenie? Załóż <a href="https://github.com/traced-it/traced-it-android/issues">temat</a>.</p><br><p>Dystrybuowane na <a href="https://www.gnu.org/licenses/gpl-3.0.txt">Powszechnej Licencji Publicznej GNU 3.0</a> lub późniejszej. Możesz znaleźć kod i zaangażować się na <a href="https://github.com/traced-it/traced-it-android">GitHub&rsquo;ie</a>.</p>]]></string>
+    <string name="about_text"><![CDATA[<p>v%2$s</p><br><p><i>%1$s</i> to niekomercyjna aplikacja stworzona dla zabawy przez troje przyjaciół.</p><br><p>Chcesz podzielić się z nami tym, jak korzystasz z aplikacji? Napisz do nas <a href=\"mailto:android@traced-it.app\">e-mail</a>.</p><br><p>Coś nie działa lub masz pomysły na ulepszenia? Zgłoś <a href=\"https://github.com/traced-it/traced-it-android/issues\">problem (issue)</a>.</p><br><p>Rozpowszechniana na licencji <a href=\"https://www.gnu.org/licenses/gpl-3.0.txt\">GNU General Public License 3.0</a> lub nowszej. Kod źródłowy oraz możliwość zaangażowania się w projekt znajdziesz w serwisie <a href=\"https://github.com/traced-it/traced-it-android\">GitHub</a>.</p>]]></string>
     <string name="about_title">O aplikacji</string>
     <string name="detail_cancel">Anuluj</string>
     <string name="detail_update_save">Uaktualnij</string>
@@ -11,17 +11,17 @@
     <string name="list_menu_import">Importuj z CSV</string>
     <string name="list_menu_export_all">Zapisz jako CSV</string>
     <string name="list_menu_delete_all">Usuń wszystko</string>
-    <string name="list_item_add">Dodaj notkę z tym samym tekstem</string>
+    <string name="list_item_add">Ponów notkę</string>
     <string name="list_delete_all_dialog_title">Usunąć wszystkie notki?</string>
-    <string name="detail_content_label">Napisz swoją notkę</string>
+    <string name="detail_content_label">Napisz swoją notatkę</string>
     <string name="list_add">Dodaj notkę</string>
     <string name="nav_back">Powrót do listy notek</string>
     <string name="list_item_update">Uaktualnij</string>
     <string name="list_title">Twoje notki (%1$d)</string>
     <string name="list_delete_all_dialog_confirm">Usuń wszystkie</string>
     <string name="list_delete_all_dialog_text">Zamierzasz usunąć wszystkie notki</string>
-    <string name="list_message_updated">Notkę uaktualniono</string>
-    <string name="list_message_deleted">Notkę usunięto</string>
+    <string name="list_message_updated">Zaktualizowano notkę</string>
+    <string name="list_message_deleted">Usunięto notkę</string>
     <string name="list_message_deleted_action">Cofnij</string>
     <string name="list_message_all_deleted">Wszystkie notki usunięto</string>
     <string name="list_message_all_deleted_action">Cofnij</string>
@@ -38,7 +38,7 @@
         <item quantity="other">Zaimportowano %1$d notek.</item>
     </plurals>
     <string name="list_import_failed_column_choice_unknown">Wartość „%3$s” kolumny „%1$s” musi być jedną z %2$s</string>
-    <string name="detail_unit_label">Jeśli chcesz, wybierz ilość</string>
+    <string name="detail_unit_label">Ilość (opcjonalnie)</string>
     <string name="list_import_finished_empty">Plik CSV jest pusty</string>
     <string name="detail_unit_dropdown_content_description">Rozwiń listę jednostek</string>
     <string name="input_clear_content_description">Wyczyść wpis</string>
@@ -52,9 +52,9 @@
     <string name="entry_unit_double_name">liczba</string>
     <string name="detail_update_title">Uaktualnij notkę</string>
     <string name="detail_add_title">Dodaj notkę</string>
-    <string name="list_message_all_restored">Wszystkie notki przywrócono</string>
+    <string name="list_message_all_restored">Przywrócono wszystkie notki</string>
     <string name="list_export_all_filename">%1$s notki %2$s.csv</string>
-    <string name="list_message_added">Notkę dodano</string>
+    <string name="list_message_added">Dodano notkę</string>
     <string name="list_import_failed_column_missing">Brakująca kolumna „%1$s”</string>
     <plurals name="list_import_finished_skipped">
         <item quantity="one">Pominięto %1$d notkę, gdyż notka o takim samym znaczniku czasowym już istnieje.</item>
@@ -63,7 +63,7 @@
         <item quantity="other">Pominięto %1$d notek, gdyż notki o takich samych znacznikach czasowych już istnieją.</item>
     </plurals>
     <string name="entry_unit_clothing_choice_l">L</string>
-    <string name="list_message_restored">Notkę przywrócono</string>
+    <string name="list_message_restored">Przywrócono notkę</string>
     <string name="entry_unit_fraction_name">ułamek</string>
     <string name="list_filter_input_clear_content_description">Pusta treść</string>
     <string name="list_filter_submit">Filtr</string>
@@ -79,7 +79,40 @@
         <item quantity="other">%1$d notek z %2$d</item>
     </plurals>
     <string name="list_export_filtered_filename">%1$s notes %2$s filter %3$s.csv</string>
-    <string name="list_filter_input_placeholder">Przefiltruj swe notki</string>
+    <string name="list_filter_input_placeholder">Filtruj swoje notatki</string>
     <string name="list_item_find_with_similar_content">Przefiltruj podobne notki</string>
     <string name="list_selected_back">Odznacz notkę</string>
+    <string name="detail_created_at_label">Czas</string>
+    <string name="detail_created_at_reset">Przywróć</string>
+    <string name="detail_created_at_today">dzisiaj</string>
+    <string name="list_export_failed_unknown">Nieznany błąd podczas zapisywania notatek w formacie CSV</string>
+    <string name="list_export_in_progress">Zapisywanie notatek w formacie CSV…</string>
+    <plurals name="list_export_finished">
+        <item quantity="one">Zapisano %1$d notatkę jako CSV</item>
+        <item quantity="few">Zapisano %1$d notatki jako CSV</item>
+        <item quantity="many">Zapisano %1$d notatek jako CSV</item>
+        <item quantity="other">Zapisano %1$d notatek jako CSV</item>
+    </plurals>
+    <string name="list_import_failed_unknown">Nieznany błąd podczas importowania notatek</string>
+    <plurals name="list_import_finished_updated">
+        <item quantity="one">Zaktualizowano %1$d notkę.</item>
+        <item quantity="few">Zaktualizowano %1$d notki.</item>
+        <item quantity="many">Zaktualizowano %1$d notek.</item>
+        <item quantity="other">Zaktualizowano %1$d notek.</item>
+    </plurals>
+    <string name="list_import_in_progress">Importowanie notatek…</string>
+    <string name="entry_unit_color_blue">niebieski</string>
+    <string name="entry_unit_color_green">zielony</string>
+    <string name="entry_unit_color_name">kolor</string>
+    <string name="entry_unit_color_orange">pomarańczowy</string>
+    <string name="entry_unit_color_red">czerwony</string>
+    <string name="entry_unit_color_yellow">żółty</string>
+    <string name="entry_unit_emoticon_name">emotikon</string>
+    <plurals name="entry_unit_star_description">
+        <item quantity="one">%1$d gwiazdka z %2$d</item>
+        <item quantity="few">%1$d gwiazdki z %2$d</item>
+        <item quantity="many">%1$d gwiazdek z %2$d</item>
+        <item quantity="other">%1$d gwiazdek z %2$d</item>
+    </plurals>
+    <string name="entry_unit_star_name">gwiazdka</string>
 </resources>
