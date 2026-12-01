@@ -171,7 +171,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is inserted above visible items, the list scrolls to the item`() {
+    fun `when an entry is inserted above visible items, then the list scrolls to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -207,7 +207,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is inserted within visible items, the list does not scroll to the item`() {
+    fun `when an entry is inserted within visible items, then the list does not scroll to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -245,7 +245,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is inserted below visible items, the list scrolls to the item`() {
+    fun `when an entry is inserted below visible items, then the list scrolls to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -282,7 +282,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is moved above visible items, the list scrolls to the item`() {
+    fun `when an entry is moved above visible items, then the list scrolls to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -320,7 +320,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is moved within visible items, the list does not scroll to the item`() {
+    fun `when an entry is moved within visible items, then the list does not scroll to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -363,7 +363,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
-    fun `when an entry is moved below visible items, the list scrolls to the item`() {
+    fun `when an entry is moved below visible items, then the list scrolls to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()
         // Scroll to middle
@@ -404,5 +404,10 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onListItem("Entry 24 minutes ago").assertIsDisplayed()
         onListItem("Entry 26 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 28 minutes ago").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `when the list is scrolled, then the scroll-to-top button appears`() {
+        // TODO
     }
 }

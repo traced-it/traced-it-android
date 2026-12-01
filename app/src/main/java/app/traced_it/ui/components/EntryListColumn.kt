@@ -28,6 +28,7 @@ import app.traced_it.ui.ScrollTarget
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.toLocalDateTime
@@ -42,16 +43,18 @@ fun EntryListColumn(
     selectedUid: State<Int?>,
     modifier: Modifier = Modifier,
     animationsEnabled: Boolean = true,
+    initialFirstVisibleItemIndex: Int = 0,
     onDelete: (uid: Int) -> Unit,
     onFinishHighlight: () -> Unit,
     onRepeat: (uid: Int) -> Unit,
     onFinishScrollToTarget: () -> Unit,
     onSelect: (uid: Int?) -> Unit,
+    onSetScrollToTopVisible: (scrollToTopVisible: Boolean) -> Unit,
     onUpdate: (uid: Int) -> Unit,
 ) {
     val clock = LocalClock.current
     val locale = LocalLocale.current.platformLocale
-    val listState = rememberLazyListState()
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex)
     val timeZone = rememberSystemTimeZone()
 
     val entries = entries.collectAsLazyPagingItems()
@@ -112,6 +115,12 @@ fun EntryListColumn(
                 currentOnFinishScrollToTarget()
             }
         }
+    }
+
+    // Show the scroll-to-top button when the list is scrolled by more than one item
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex > 0 }
+            .collectLatest(onSetScrollToTopVisible)
     }
 
     LazyColumn(
