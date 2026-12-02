@@ -311,6 +311,13 @@ abstract class BaseRobotTest {
         }
     }
 
+    @Suppress("SameParameterValue", "UnusedReceiverParameter")
+    protected fun ComposeTestRule.waitUntilDoesNotExist(matcher: SemanticsMatcher, useUnmergedTree: Boolean) {
+        composeRule.waitUntil {
+            composeRule.onAllNodes(matcher, useUnmergedTree = useUnmergedTree).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
     @OptIn(ExperimentalTestApi::class)
     protected fun waitForDetail() {
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.ENTRY_DETAIL_CONTENT))
@@ -323,6 +330,14 @@ abstract class BaseRobotTest {
 
     protected fun waitForListItem(content: String) {
         composeRule.waitUntil(hasTestTag(TestTags.ENTRY_LIST_ITEM_CONTENT) and hasText(content), useUnmergedTree = true)
+    }
+
+    @Suppress("SameParameterValue")
+    protected fun waitUntilListItemDoesNotExist(content: String) {
+        composeRule.waitUntilDoesNotExist(
+            hasTestTag(TestTags.ENTRY_LIST_ITEM_CONTENT) and hasText(content),
+            useUnmergedTree = true,
+        )
     }
 
     protected fun SemanticsNodeInteraction.waitUntilDisplayed() {

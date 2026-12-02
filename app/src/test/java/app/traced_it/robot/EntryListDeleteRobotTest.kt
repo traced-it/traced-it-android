@@ -45,7 +45,7 @@ class EntryListDeleteRobotTest : BaseRobotTest() {
         onListItemDeleteButton("Dewberry (3.14)").performClick()
         // Check list
         waitForListTitle(totalCount = 1)
-        onListItem("Dewberry (3.14)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Dewberry (3.14)")
         onListItem("Fig (½)").assertExists()
         // Click undo
         composeRule.onNodeWithText("Undo").performClick()
