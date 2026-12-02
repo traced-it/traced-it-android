@@ -128,6 +128,9 @@ abstract class EntryDao {
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAll(): PagingSource<Int, Entry>
 
+    @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC LIMIT :limit")
+    abstract fun getLatest(limit: Int): Flow<List<Entry>>
+
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAllAsCursor(): Cursor
 

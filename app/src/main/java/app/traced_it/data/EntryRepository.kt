@@ -56,7 +56,7 @@ interface EntryRepository {
 
     suspend fun deleteDraft(draft: EntryDraft)
 
-    suspend fun createDraftToInsert(): EntryDraft =
+    fun createDraftToInsert(): EntryDraft =
         EntryDraft(
             amount = 0.0,
             amountUnit = NoneUnit,
@@ -66,7 +66,7 @@ interface EntryRepository {
             uid = 0,
         )
 
-    suspend fun createDraftToRepeat(entry: Entry): EntryDraft =
+    fun createDraftToRepeat(entry: Entry): EntryDraft =
         with(entry) {
             EntryDraft(
                 amount = amount,
@@ -78,7 +78,7 @@ interface EntryRepository {
             )
         }
 
-    suspend fun createDraftToUpdate(entry: Entry): EntryDraft =
+    fun createDraftToUpdate(entry: Entry): EntryDraft =
         with(entry) {
             EntryDraft(
                 amount = amount,
