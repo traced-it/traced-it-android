@@ -1,27 +1,28 @@
-Prosta aplikacja do krótkich notek tekstowych, z wyraźnym znacznikiem czasowym każdego wpisu. Dodawaj ilości do swych notek, korzystając ze wstępnie ustawionych formatów (S, M, XL, 1/4, 1/2, 3/4) lub własnych liczb.
+Prosta aplikacja do krótkich notatek tekstowych z wyraźnym znacznikiem czasu przy każdym wpisie. Dodawaj ilości do swoich notatek, korzystając z gotowych formatów (S, M, XL, 1/4, 1/2, 3/4) lub własnych liczb.
 
-Nieskomplikowany interfejs czyni aplikację łatwą w użyciu nawet gdy jesteś zajęty/a lub nieuważny/a.
+Nieskomplikowany interfejs sprawia, że aplikacja jest łatwa w obsłudze nawet wtedy, gdy jesteś zajęty lub rozproszony.
 
-IDEALNE DO
+IDEALNA DO
 
-- Prowadzenia dziennika
-- Śledzenia codziennej rutyny
-- Spisywania treningów
-- Notowania spożycia suplementów oraz wody
-- Mierzenia składników kulinarnych
-- Notowania prostych wyników eksperymentów laboratoryjnych
+• Prowadzenia dziennika
+• Śledzenia codziennych nawyków i rutyny
+• Zapisywania treningów
+• Rejestrowania suplementów i spożycia wody
+• Odmierzania składników podczas gotowania
+• Zapisywania prostych wyników badań
 
 FUNKCJE
 
-- Dodawaj tekstowe notki z opcjonalną ilością (S, M, XL, 1/4, 1/2, 3/4, 5.813…).
-- Wszystkie swoje notki zobacz wraz z czasem, jaki upłynął odkąd napisałeś/aś każdą z nich.
-- Tapnij przycisk + by dodać nową notkę z takim samym tekstem, jak istniejąca.
-- Edytuj notkę, usuń ją, usuń wszystkie notki.
-- Zapisz wszystkie notki jako plik arkuszu kalkulacyjnego (format CSV) oraz importuj je.
+• Dodawanie notatek tekstowych z opcjonalną ilością (S, M, XL, 1/4, 1/2, 3/4, 5,813…).
+• Podgląd wszystkich notatek wraz z czasem, jaki upłynął od ich utworzenia.
+• Przycisk „+” pozwalający szybko dodać nową notatkę o tej samej treści co istniejący wpis.
+• Edycja notatki, kopiowanie do schowka, usuwanie pojedynczych wpisów lub wszystkich naraz.
+• Eksport wszystkich notatek do pliku arkusza kalkulacyjnego (format CSV) oraz ich import.
+• Filtrowanie notatek i eksportowanie przefiltrowanych wyników.
 
 PRYWATNOŚĆ I BEZPIECZEŃSTWO
 
-- Aplikacja w ogóle nie korzysta z Internetu – twoje notki są przechowywane tylko na twoim telefonie.
-- Aplikacja nie ma dostępu do żadnych informacji na twój temat oraz nie zbiera danych nt. z niej korzystania.
-- Bez reklam
-- Wolna i otwartoźródłowa
+• Aplikacja w ogóle nie korzysta z internetu – Twoje notatki są zapisywane wyłącznie w pamięci telefonu.
+• Aplikacja nie uzyskuje dostępu do żadnych informacji o Tobie i nie zbiera danych o sposobie użytkowania.
+• Brak reklam.
+• Darmowa i o otwartym kodzie źródłowym (open-source)

@@ -15,7 +15,7 @@
     <string name="list_menu_export_all">Uložit jako CSV</string>
     <string name="list_menu_delete_all">Odstranit vše</string>
     <string name="list_add">Přidat poznámku</string>
-    <string name="list_item_add">Přidat poznámku se stejným textem</string>
+    <string name="list_item_add">Zopakovat</string>
     <string name="list_title">Vaše poznámky (%1$d)</string>
     <string name="list_delete_all_dialog_title">Odstranit všechny poznámky?</string>
     <string name="list_delete_all_dialog_confirm">Odstranit vše</string>
@@ -47,7 +47,7 @@
         <item quantity="other">%1$d poznámek přeskočeno, protože poznámky se stejnými časovými údaji už existují.</item>
     </plurals>
     <string name="list_import_finished_empty">Prázdný soubor CSV</string>
-    <string name="detail_unit_label">Zvolte množství, pokud chcete</string>
+    <string name="detail_unit_label">Množství (volitelné)</string>
     <string name="detail_unit_dropdown_content_description">Rozbalit seznam jednotek</string>
     <string name="entry_unit_double_name">číslo</string>
     <string name="entry_unit_none_name">žádná jednotka</string>
@@ -101,4 +101,18 @@
         <item quantity="other">%1$d poznámek upraveno.</item>
     </plurals>
     <string name="list_import_in_progress">Importování poznámek…</string>
+    <string name="entry_unit_color_blue">modrá</string>
+    <string name="entry_unit_color_green">zelená</string>
+    <string name="entry_unit_color_name">barva</string>
+    <string name="entry_unit_color_orange">oranžová</string>
+    <string name="entry_unit_color_red">červená</string>
+    <string name="entry_unit_color_yellow">žlutá</string>
+    <string name="entry_unit_emoticon_name">smajlík</string>
+    <string name="entry_unit_star_name">hvězdičky</string>
+    <plurals name="entry_unit_star_description">
+        <item quantity="one">%1$d hvězdička z %2$d</item>
+        <item quantity="few">%1$d hvězdičky z %2$d</item>
+        <item quantity="many">%1$d hvězdiček z %2$d</item>
+        <item quantity="other">%1$d hvězdiček z %2$d</item>
+    </plurals>
 </resources>
