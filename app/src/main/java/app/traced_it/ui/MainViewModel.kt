@@ -102,16 +102,9 @@ class MainViewModel @Inject constructor(
     private val _query = savedStateHandle.getMutableStateFlow<String?>("query", null)
     val query: StateFlow<String?> = _query.asStateFlow()
 
-    private val _scrollTarget = MutableStateFlow<ScrollTarget?>(null)
-    val scrollTarget: StateFlow<ScrollTarget?> = _scrollTarget.asStateFlow()
-
     fun filter(query: String?) {
         _query.value = query
-        _scrollTarget.value = ScrollTarget.Top
-    }
-
-    fun finishScrollToTarget() {
-        _scrollTarget.value = null
+        scrollToTop()
     }
 
     // List
@@ -138,6 +131,17 @@ class MainViewModel @Inject constructor(
 
     fun finishHighlight() {
         _highlightedUid.value = null
+    }
+
+    private val _scrollTarget = MutableStateFlow<ScrollTarget?>(null)
+    val scrollTarget: StateFlow<ScrollTarget?> = _scrollTarget.asStateFlow()
+
+    fun scrollToTop() {
+        _scrollTarget.value = ScrollTarget.Top
+    }
+
+    fun finishScrollToTarget() {
+        _scrollTarget.value = null
     }
 
     // Navigation

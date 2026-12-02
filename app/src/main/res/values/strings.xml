@@ -120,6 +120,7 @@
     <string name="list_item_find_with_similar_content">Filter similar notes</string>
     <string name="list_item_copy_to_clipboard">Copy to clipboard</string>
     <string name="list_item_copied_to_clipboard">Copied</string>
+    <string name="list_scroll_to_top">Scroll to top</string>
     <string name="list_selected_back">Deselect note</string>
     <string name="list_selected_title">Selected note</string>
 </resources>

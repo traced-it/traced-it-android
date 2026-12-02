@@ -1,13 +1,27 @@
 package app.traced_it.ui.components
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,6 +34,7 @@ import app.traced_it.data.di.defaultFakeEntries
 import app.traced_it.ui.Message
 import app.traced_it.ui.ScrollTarget
 import app.traced_it.ui.theme.AppTheme
+import app.traced_it.ui.theme.Spacing
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +50,7 @@ fun EntryList(
     scrollTarget: StateFlow<ScrollTarget?>,
     totalCount: StateFlow<Int>,
     animationsEnabled: Boolean = true,
+    initialFirstVisibleItemIndex: Int = 0,
     initialSelectedUid: Int? = null,
     onCopyToClipboard: (uid: Int) -> Unit,
     onDelete: (uid: Int) -> Unit,
@@ -51,6 +67,7 @@ fun EntryList(
     onRequestExportAll: () -> Unit,
     onRequestExportFiltered: () -> Unit,
     onRequestImport: () -> Unit,
+    onScrollToTop: () -> Unit,
     onUpdate: (uid: Int) -> Unit,
 ) {
     val selectedUid = rememberSaveable { mutableStateOf(initialSelectedUid) }
@@ -92,21 +109,49 @@ fun EntryList(
                 onRequestExportFiltered = onRequestExportFiltered,
             )
             HorizontalDivider()
-            EntryListColumn(
-                entries = entries,
-                highlightedUid = highlightedUid,
-                readOnly = readOnly,
-                scrollTarget = scrollTarget,
-                selectedUid = selectedUid,
-                modifier = Modifier.weight(1f),
-                animationsEnabled = animationsEnabled,
-                onDelete = onDelete,
-                onFinishHighlight = onFinishHighlight,
-                onRepeat = onRepeat,
-                onFinishScrollToTarget = onFinishScrollToTarget,
-                onSelect = { entry -> selectedUid.value = entry },
-                onUpdate = onUpdate,
-            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                var scrollToTopVisible by remember { mutableStateOf(false) }
+                EntryListColumn(
+                    entries = entries,
+                    highlightedUid = highlightedUid,
+                    readOnly = readOnly,
+                    scrollTarget = scrollTarget,
+                    selectedUid = selectedUid,
+                    modifier = Modifier.fillMaxSize(),
+                    animationsEnabled = animationsEnabled,
+                    initialFirstVisibleItemIndex = initialFirstVisibleItemIndex,
+                    onDelete = onDelete,
+                    onFinishHighlight = onFinishHighlight,
+                    onRepeat = onRepeat,
+                    onFinishScrollToTarget = onFinishScrollToTarget,
+                    onSelect = { entry -> selectedUid.value = entry },
+                    onSetScrollToTopVisible = { scrollToTopVisible = it },
+                    onUpdate = onUpdate,
+                )
+                Column {
+                    AnimatedVisibility(
+                        scrollToTopVisible,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        FilledIconButton(
+                            onClick = onScrollToTop,
+                            modifier = Modifier
+                                .padding(top = Spacing.small)
+                                .testTag(TestTags.ENTRY_LIST_SCROLL_TO_TOP),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
+                            ),
+                        ) {
+                            Icon(
+                                Icons.Default.KeyboardArrowUp,
+                                stringResource(R.string.list_scroll_to_top),
+                            )
+                        }
+                    }
+                }
+            }
             if (!readOnly) {
                 HorizontalDivider()
                 LargeButton(
@@ -153,6 +198,7 @@ private fun DefaultPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -188,6 +234,7 @@ private fun LightPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -223,6 +270,7 @@ private fun ReadOnlyPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -258,6 +306,7 @@ private fun FilterPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -265,7 +314,7 @@ private fun FilterPreview() {
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun SelectedEntryPreview() {
+private fun SelectedEntryAndScrollToTopVisiblePreview() {
     AppTheme {
         EntryList(
             entries = MutableStateFlow(PagingData.from(defaultFakeEntries)),
@@ -276,6 +325,7 @@ private fun SelectedEntryPreview() {
             readOnly = false,
             scrollTarget = MutableStateFlow(null),
             totalCount = MutableStateFlow(defaultFakeEntries.size),
+            initialFirstVisibleItemIndex = 1,
             initialSelectedUid = defaultFakeEntries[2].uid,
             animationsEnabled = false,
             onCopyToClipboard = {},
@@ -293,6 +343,7 @@ private fun SelectedEntryPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -328,6 +379,7 @@ private fun EmptyPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }
@@ -363,6 +415,7 @@ private fun LoadingPreview() {
             onRequestExportAll = {},
             onRequestExportFiltered = {},
             onRequestImport = {},
+            onScrollToTop = {},
             onUpdate = {},
         )
     }

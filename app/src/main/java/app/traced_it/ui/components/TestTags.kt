@@ -42,6 +42,7 @@ object TestTags {
     const val ENTRY_LIST_MENU_DELETE_ALL = "entry_list_menu_delete_all"
     const val ENTRY_LIST_MENU_EXPORT_ALL = "entry_list_menu_export_all"
     const val ENTRY_LIST_MENU_IMPORT = "entry_list_menu_import"
+    const val ENTRY_LIST_SCROLL_TO_TOP = "entry_list_scroll_to_top"
     const val ENTRY_LIST_SELECTED_BACK = "entry_list_selected_back"
     const val ENTRY_LIST_SELECTED_DELETE = "entry_list_selected_delete"
     const val ENTRY_LIST_SELECTED_MENU = "entry_list_seleted_menu"
