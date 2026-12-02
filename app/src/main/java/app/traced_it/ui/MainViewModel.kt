@@ -3,6 +3,7 @@ package app.traced_it.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -16,6 +17,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import app.traced_it.R
+import app.traced_it.data.EntryIntents
 import app.traced_it.data.EntryRepository
 import app.traced_it.data.UserPreferenceRepository
 import app.traced_it.data.database.ActiveEntryUnit
@@ -366,6 +368,16 @@ class MainViewModel @Inject constructor(
     fun setDefaultUnit(defaultUnit: ActiveEntryUnit) {
         viewModelScope.launch {
             userPreferenceRepository.setDefaultUnit(defaultUnit)
+        }
+    }
+
+    // Lifecycle
+
+    fun handleIntent(intent: Intent) {
+        val entry = EntryIntents.parseIntent(intent)
+        if (entry != null) {
+            val draft = entryRepository.createDraftToRepeat(entry)
+            navigateToDetail(draft)
         }
     }
 
