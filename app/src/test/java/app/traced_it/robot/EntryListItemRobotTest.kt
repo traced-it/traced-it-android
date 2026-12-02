@@ -408,6 +408,14 @@ class EntryListItemRobotTest : BaseRobotTest() {
 
     @Test
     fun `when the list is scrolled, then the scroll-to-top button appears`() {
-        // TODO
+        runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
+        launch()
+        // Check scroll-to-top button
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SCROLL_TO_TOP).assertDoesNotExist()
+        // Scroll to middle
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_COLUMN).performTouchInput { swipeUp(bottom, centerY) }
+        // Check scroll-to-top button
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SCROLL_TO_TOP).assertExists()
     }
 }

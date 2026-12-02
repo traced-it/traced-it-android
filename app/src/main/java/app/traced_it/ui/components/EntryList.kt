@@ -136,7 +136,9 @@ fun EntryList(
                     ) {
                         FilledIconButton(
                             onClick = onScrollToTop,
-                            modifier = Modifier.padding(top = Spacing.small),
+                            modifier = Modifier
+                                .padding(top = Spacing.small)
+                                .testTag(TestTags.ENTRY_LIST_SCROLL_TO_TOP),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.tertiary,
                                 contentColor = MaterialTheme.colorScheme.onTertiary,
