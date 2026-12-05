@@ -223,6 +223,13 @@ class MainBehaviorTest {
         onVisibleListItem("Updated entry 3 days ago")
     }
 
+    @Test
+    fun shortcuts() = uiAutomator {
+        // TODO Test insert shortcut
+        // TODO Test repeat shortcut
+        // TODO Test repeat when there is an unsaved draft
+    }
+
     private fun UiAutomatorTestScope.assertTotalCount(expectedTotalCount: Int) {
         onElement {
             viewIdResourceName == TestTags.ENTRY_LIST_TITLE &&

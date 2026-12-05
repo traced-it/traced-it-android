@@ -192,9 +192,6 @@ class FakeEntryRepository @Inject constructor(
     override suspend fun getFirstDraft() =
         _drafts.value.firstOrNull()
 
-    override fun draft() =
-        _drafts.map { it.firstOrNull() }
-
     override suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid {
         val newEntryUid = if (draft.entryUid == -1) {
             val rowId = insert(

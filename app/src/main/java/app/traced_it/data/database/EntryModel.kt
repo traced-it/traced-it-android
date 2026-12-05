@@ -212,9 +212,6 @@ abstract class EntryDao {
     @Query("SELECT * FROM entrydraft LIMIT 1")
     abstract suspend fun getFirstDraft(): EntryDraft?
 
-    @Query("SELECT * FROM entrydraft LIMIT 1")
-    abstract fun draft(): Flow<EntryDraft?>
-
     @Transaction
     open suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? {
         deleteDraft(draft)

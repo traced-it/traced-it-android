@@ -46,8 +46,6 @@ interface EntryRepository {
 
     suspend fun getFirstDraft(): EntryDraft?
 
-    fun draft(): Flow<EntryDraft?>
-
     suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid?
 
     suspend fun insertDraft(draft: EntryDraft): Long
@@ -151,8 +149,6 @@ class DefaultEntryRepository @Inject constructor(
     override suspend fun cleanupDeleted() = entryDao.cleanupDeleted()
 
     override suspend fun getFirstDraft() = entryDao.getFirstDraft()
-
-    override fun draft() = entryDao.draft()
 
     override suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? = entryDao.upsertEntryFromDraft(draft)
 
