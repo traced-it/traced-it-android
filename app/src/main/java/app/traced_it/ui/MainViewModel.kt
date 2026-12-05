@@ -373,17 +373,12 @@ class MainViewModel @Inject constructor(
 
     // Lifecycle
 
-    fun handleIntent(intent: Intent) {
+    fun consumeIntent(intent: Intent) {
         viewModelScope.launch {
-            val existingDraft = entryRepository.getFirstDraft()
-            if (existingDraft != null) {
-                // If there already is a draft, open it and don't overwrite it with the values from the intent
-                withMutableSnapshot {
-                    _navigationState.value = NavigationState.Detail(existingDraft)
-                }
-            } else {
-                val entry = EntryIntents.parseIntent(intent)
-                if (entry != null) {
+            val entry = EntryIntents.consumeIntent(intent)
+            if (entry != null) {
+                val existingDraft = entryRepository.getFirstDraft()
+                if (existingDraft == null) {
                     val draft = entryRepository.createDraftToRepeat(entry)
                     navigateToDetail(draft)
                 }

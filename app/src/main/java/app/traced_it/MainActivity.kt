@@ -30,11 +30,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (savedInstanceState == null) {
-            Log.i(TAG, "Creating activity with intent ${intent.action}")
-            viewModel.handleIntent(intent)
-            entryShortcutManager.reportShortcutUsed(intent)
-        }
+        Log.i(TAG, "Creating activity with intent ${intent.action}")
+        viewModel.consumeIntent(intent)
+        entryShortcutManager.reportShortcutUsed(intent)
 
         enableEdgeToEdge()
 
@@ -50,7 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Log.i(TAG, "New intent ${intent.action}")
-        viewModel.handleIntent(intent)
+        viewModel.consumeIntent(intent)
         entryShortcutManager.reportShortcutUsed(intent)
     }
 

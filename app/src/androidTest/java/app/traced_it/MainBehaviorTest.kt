@@ -228,6 +228,7 @@ class MainBehaviorTest {
         // TODO Test insert shortcut
         // TODO Test repeat shortcut
         // TODO Test repeat when there is an unsaved draft
+        // TODO Test repeat when resuming app
     }
 
     private fun UiAutomatorTestScope.assertTotalCount(expectedTotalCount: Int) {

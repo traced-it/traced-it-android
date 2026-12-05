@@ -11,7 +11,7 @@ object EntryIntents {
      *
      * It is a copy of [Intent.ACTION_CREATE_NOTE], because that value is only available on API >= 34.
      */
-    const val ACTION_CREATE_NOTE = "android.intent.action.CREATE_NOTE"
+    private const val ACTION_CREATE_NOTE = "android.intent.action.CREATE_NOTE"
 
     /**
      * Voice assistant action to insert a new entry.
@@ -19,11 +19,11 @@ object EntryIntents {
      * It is a copy of `com.google.android.gms.actions.NoteIntents.ACTION_CREATE_NOTE`, because that value is only
      * available in the `com.google.android.gms` library.
      */
-    const val GMS_ACTION_CREATE_NOTE = "com.google.android.gms.actions.CREATE_NOTE"
+    private const val GMS_ACTION_CREATE_NOTE = "com.google.android.gms.actions.CREATE_NOTE"
 
-    const val EXTRA_ENTRY_AMOUNT = "app.traced_it.extra.ENTRY_AMOUNT"
-    const val EXTRA_ENTRY_AMOUNT_UNIT = "app.traced_it.extra.ENTRY_AMOUNT_UNIT"
-    const val EXTRA_SHORTCUT_ID = "app.traced_it.extra.SHORTCUT_ID"
+    private const val EXTRA_ENTRY_AMOUNT = "app.traced_it.extra.ENTRY_AMOUNT"
+    private const val EXTRA_ENTRY_AMOUNT_UNIT = "app.traced_it.extra.ENTRY_AMOUNT_UNIT"
+    private const val EXTRA_SHORTCUT_ID = "app.traced_it.extra.SHORTCUT_ID"
 
     fun createRepeatIntent(entry: Entry, shortcutId: String): Intent =
         with(entry) {
@@ -35,12 +35,13 @@ object EntryIntents {
             }
         }
 
-    fun parseIntent(intent: Intent): Entry? =
+    fun consumeIntent(intent: Intent): Entry? =
         with(intent) {
             when (action) {
                 ACTION_CREATE_NOTE,
                 GMS_ACTION_CREATE_NOTE,
                     -> {
+                    action = null // Consume
                     val amount = getDoubleExtra(EXTRA_ENTRY_AMOUNT, 0.0)
                     val amountUnit = getStringExtra(EXTRA_ENTRY_AMOUNT_UNIT)?.let { unitId ->
                         units.firstOrNull { unit -> unit.id == unitId }
@@ -60,4 +61,7 @@ object EntryIntents {
                 else -> null
             }
         }
+
+    fun getShortcutId(intent: Intent): String? =
+        intent.getStringExtra(EXTRA_SHORTCUT_ID)
 }

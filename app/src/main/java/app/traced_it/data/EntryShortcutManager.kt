@@ -9,6 +9,8 @@ import androidx.core.graphics.drawable.IconCompat
 import app.traced_it.R
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryDao
+import app.traced_it.data.extensions.canonicalString
+import app.traced_it.data.extensions.md5Hex
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +30,9 @@ class EntryShortcutManager @Inject constructor(
         val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context)
         val staticCount = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_MANIFEST).size
         val limit = (max - staticCount).coerceAtLeast(0)
-        entryDao.getLatest(limit)
+        entryDao.getLatest(20)
             .catch { Log.e(TAG, "Observing recent entries failed, shortcuts will stop syncing", it) }
-            .map { entries -> entries.map { it.toRepeatShortcut(context) } }
+            .map { entries -> entries.toRepeatShortcuts(limit) }
             .distinctUntilChanged()
             .collect { shortcutInfoList ->
                 try {
@@ -45,14 +47,35 @@ class EntryShortcutManager @Inject constructor(
     }
 
     fun reportShortcutUsed(intent: Intent) {
-        val shortcutId = intent.getStringExtra(EntryIntents.EXTRA_SHORTCUT_ID)
+        val shortcutId = EntryIntents.getShortcutId(intent)
         if (shortcutId != null) {
             ShortcutManagerCompat.reportShortcutUsed(context, shortcutId)
         }
     }
 
-    private fun Entry.toRepeatShortcut(context: Context): ShortcutInfoCompat {
-        val shortcutId = "repeat_entry_${hash()}"
+    private fun List<Entry>.toRepeatShortcuts(limit: Int): List<ShortcutInfoCompat> =
+        buildMap<String, ShortcutInfoCompat> {
+            for (entry in this@toRepeatShortcuts) {
+                if (size >= limit) {
+                    break
+                }
+                with(entry) {
+                    // Use a hash of content, amount and unit instead of the entry uid as the shortcut id, so that when
+                    // the shortcut is pinned and updated in the database, then the pinned content, amount and unit are
+                    // never mutated
+                    val hash = listOf(content, amount.canonicalString(), amountUnit.id)
+                        .joinToString { "${it.length}:$it" }
+                        .md5Hex()
+                    val shortcutId = "repeat_entry_$hash"
+                    // Add a new shortcut unless there is a shortcut with the same id already, so that when there are
+                    // several entries with the same content, amount and unit in the database, then there are no
+                    // duplicate shortcuts
+                    putIfAbsent(shortcutId, entry.toRepeatShortcut(shortcutId))
+                }
+            }
+        }.values.toList()
+
+    private fun Entry.toRepeatShortcut(shortcutId: String): ShortcutInfoCompat {
         return ShortcutInfoCompat.Builder(context, shortcutId)
             .setShortLabel(formatContentWithAmount(context.resources).take(25))
             .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_shortcut_repeat))
