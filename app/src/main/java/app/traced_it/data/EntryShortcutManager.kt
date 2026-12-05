@@ -1,6 +1,7 @@
 package app.traced_it.data
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -15,8 +16,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,19 +44,21 @@ class EntryShortcutManager @Inject constructor(
             }
     }
 
-    private fun Entry.toRepeatShortcut(context: Context): ShortcutInfoCompat =
-        ShortcutInfoCompat.Builder(context, "repeat_entry_$uid")
-            .setShortLabel(content.take(10))
-            .setLongLabel(
-                formatContentWithAmountAndCreatedAt(
-                    context.resources,
-                    Locale.getDefault(),
-                    TimeZone.currentSystemDefault(),
-                ).take(25)
-            )
-            .setIcon(IconCompat.createWithResource(context, R.drawable.add_24px))
-            .setIntent(EntryIntents.createRepeatIntent(this))
+    fun reportShortcutUsed(intent: Intent) {
+        val shortcutId = intent.getStringExtra(EntryIntents.EXTRA_SHORTCUT_ID)
+        if (shortcutId != null) {
+            ShortcutManagerCompat.reportShortcutUsed(context, shortcutId)
+        }
+    }
+
+    private fun Entry.toRepeatShortcut(context: Context): ShortcutInfoCompat {
+        val shortcutId = "repeat_entry_${hash()}"
+        return ShortcutInfoCompat.Builder(context, shortcutId)
+            .setShortLabel(formatContentWithAmount(context.resources).take(25))
+            .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_shortcut_repeat))
+            .setIntent(EntryIntents.createRepeatIntent(this, shortcutId))
             .build()
+    }
 
     private companion object {
         const val TAG = "EntryShortcutManager"

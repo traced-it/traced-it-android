@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="insert_entry"
+        android:enabled="true"
+        android:icon="@mipmap/ic_shortcut_insert"
+        android:shortcutShortLabel="@string/list_add">
+        <intent
+            android:action="android.intent.action.CREATE_NOTE"
+            android:targetPackage="app.traced_it.pro"
+            android:targetClass="app.traced_it.MainActivity">
+            <extra
+                android:name="app.traced_it.extra.SHORTCUT_ID"
+                android:value="insert_entry" />
+        </intent>
+    </shortcut>
+</shortcuts>

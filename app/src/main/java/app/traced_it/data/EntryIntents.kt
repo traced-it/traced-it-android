@@ -23,13 +23,15 @@ object EntryIntents {
 
     const val EXTRA_ENTRY_AMOUNT = "app.traced_it.extra.ENTRY_AMOUNT"
     const val EXTRA_ENTRY_AMOUNT_UNIT = "app.traced_it.extra.ENTRY_AMOUNT_UNIT"
+    const val EXTRA_SHORTCUT_ID = "app.traced_it.extra.SHORTCUT_ID"
 
-    fun createRepeatIntent(entry: Entry): Intent =
+    fun createRepeatIntent(entry: Entry, shortcutId: String): Intent =
         with(entry) {
             Intent(ACTION_CREATE_NOTE).apply {
                 putExtra(EXTRA_ENTRY_AMOUNT, amount)
                 putExtra(EXTRA_ENTRY_AMOUNT_UNIT, amountUnit.id)
                 putExtra(Intent.EXTRA_TEXT, content)
+                putExtra(EXTRA_SHORTCUT_ID, shortcutId)
             }
         }
 

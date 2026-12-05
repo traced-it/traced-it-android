@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
+import app.traced_it.data.EntryShortcutManager
 import app.traced_it.ui.MainNavigation
 import app.traced_it.ui.MainViewModel
 import app.traced_it.ui.components.LocalClock
@@ -21,13 +22,19 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var clock: Clock
 
+    @Inject
+    lateinit var entryShortcutManager: EntryShortcutManager
+
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Log.i(TAG, "Creating activity with intent ${intent.action} \"${intent.action}\"")
-        viewModel.handleIntent(intent)
+        if (savedInstanceState == null) {
+            Log.i(TAG, "Creating activity with intent ${intent.action}")
+            viewModel.handleIntent(intent)
+            entryShortcutManager.reportShortcutUsed(intent)
+        }
 
         enableEdgeToEdge()
 
@@ -42,11 +49,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.i(TAG, "New intent ${intent.action} \"${intent.action}\"")
+        Log.i(TAG, "New intent ${intent.action}")
         viewModel.handleIntent(intent)
+        entryShortcutManager.reportShortcutUsed(intent)
     }
 
     private companion object {
-        private const val TAG = "MainActivity"
+        const val TAG = "MainActivity"
     }
 }

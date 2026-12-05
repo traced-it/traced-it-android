@@ -6,3 +6,5 @@ fun Int.toTwoDigitString(): String =
     } else {
         toString()
     }
+
+fun Double.canonicalString(): String = (this + 0.0).toBits().toString()
