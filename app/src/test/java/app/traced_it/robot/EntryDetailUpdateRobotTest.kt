@@ -169,7 +169,8 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         onListItemUpdateButton("Dewberry (3.14)").performClick()
         // Restart app
         waitForDetail()
-        restartActivity()
+        destroyActivity()
+        launch()
         // Check detail
         onDetailContent("Dewberry").assertExists()
         onDetailAmount(DoubleUnit, 3.14)
@@ -195,7 +196,8 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Check detail
         onDetailContent("Dewberry edited").assertExists()
         onDetailUnitChoice(ClothingSizeUnit, "M").assertIsSelected()
@@ -229,7 +231,8 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Change detail
         onDetailContent().performTextInput(" 2")
         onDetailUnitChoice(ClothingSizeUnit, "XL").performClick()
@@ -262,7 +265,8 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Check list
@@ -288,7 +292,8 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Check list
         onListItem("Dewberry (3.14)", secondsAgo = 0).assertExists()
     }

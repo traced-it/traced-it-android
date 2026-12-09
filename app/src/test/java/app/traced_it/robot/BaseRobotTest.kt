@@ -1,5 +1,6 @@
 package app.traced_it.robot
 
+import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -98,6 +99,10 @@ abstract class BaseRobotTest {
 
     protected fun launch() {
         scenario = ActivityScenario.launch(MainScreenTestActivity::class.java)
+    }
+
+    protected fun launch(intent: Intent) {
+        scenario = ActivityScenario.launch(intent)
     }
 
     @After
@@ -349,9 +354,8 @@ abstract class BaseRobotTest {
         composeRule.waitForIdle()
     }
 
-    protected fun restartActivity() {
+    protected fun destroyActivity() {
         scenario.moveToState(Lifecycle.State.DESTROYED)
-        launch()
     }
 
     protected fun rotateDevice() {

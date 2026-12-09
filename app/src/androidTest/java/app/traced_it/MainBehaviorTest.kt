@@ -223,14 +223,6 @@ class MainBehaviorTest {
         onVisibleListItem("Updated entry 3 days ago")
     }
 
-    @Test
-    fun shortcuts() = uiAutomator {
-        // TODO Test insert shortcut
-        // TODO Test repeat shortcut
-        // TODO Test repeat when there is an unsaved draft
-        // TODO Test repeat when resuming app
-    }
-
     private fun UiAutomatorTestScope.assertTotalCount(expectedTotalCount: Int) {
         onElement {
             viewIdResourceName == TestTags.ENTRY_LIST_TITLE &&
@@ -297,6 +289,6 @@ class MainBehaviorTest {
     }
 
     private companion object {
-        private const val ELEMENT_DOES_NOT_EXIST_TIMEOUT = 500L
+        const val ELEMENT_DOES_NOT_EXIST_TIMEOUT = 500L
     }
 }

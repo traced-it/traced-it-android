@@ -207,6 +207,11 @@ class EntryListItemRobotTest : BaseRobotTest() {
     }
 
     @Test
+    fun `when an entry is inserted above visible items while the list is filtered, then the list scrolls to the item`() {
+        // TODO Test scroll to inserted item while filtered
+    }
+
+    @Test
     fun `when an entry is inserted within visible items, then the list does not scroll to the item`() {
         runBlocking { orderedEntries.forEach { entryRepository.insert(it) } }
         launch()

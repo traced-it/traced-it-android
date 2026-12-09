@@ -92,12 +92,12 @@ data class Entry(
             .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
 
     private companion object {
-        private const val DEFAULT_UUID_VALUE =
+        const val DEFAULT_UUID_VALUE =
             @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") "(RANDOMBLOB(16))"
-        private val dateTimeFormatter: DateTimeFormatter =
+        val dateTimeFormatter: DateTimeFormatter =
             DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
-        private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-        private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+        val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     }
 }
 
@@ -151,7 +151,7 @@ abstract class EntryDao {
     abstract suspend fun getByCreatedAt(createdAt: Long): Entry?
 
     @Query("SELECT COUNT(*) FROM entry WHERE NOT deleted AND createdAt > (SELECT createdAt FROM entry WHERE uid = :uid)")
-    abstract suspend fun getIndexOf(uid: Int): Int
+    abstract suspend fun getIndexOf(uid: Int): Int // TODO Consider query
 
     @Query(
         """
