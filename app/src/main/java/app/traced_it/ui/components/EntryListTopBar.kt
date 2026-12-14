@@ -64,6 +64,7 @@ fun EntryListTopBar(
     loading: Boolean,
     readOnly: Boolean,
     selectedUid: State<Int?>,
+    shortcutSupported: Boolean,
     totalCount: StateFlow<Int>,
     onCopyToClipboard: (uid: Int) -> Unit,
     onCreateShortcut: (uid: Int) -> Unit,
@@ -84,6 +85,7 @@ fun EntryListTopBar(
         SelectedEntryListTopBar(
             selectedUid = selectedUid,
             readOnly = readOnly,
+            shortcutSupported = shortcutSupported,
             onCopyToClipboard = onCopyToClipboard,
             onCreateShortcut = onCreateShortcut,
             onDelete = onDelete,
@@ -308,6 +310,7 @@ private fun FilterEntryListTopBar(
 private fun SelectedEntryListTopBar(
     selectedUid: State<Int?>,
     readOnly: Boolean = false,
+    shortcutSupported: Boolean,
     onCopyToClipboard: (uid: Int) -> Unit,
     onCreateShortcut: (uid: Int) -> Unit,
     onDelete: (uid: Int) -> Unit,
@@ -356,6 +359,7 @@ private fun SelectedEntryListTopBar(
                     .padding(end = Spacing.windowPadding - 8.dp)
                     .testTag(TestTags.ENTRY_LIST_SELECTED_MENU),
                 readOnly = readOnly,
+                shortcutSupported = shortcutSupported,
                 onCopy = { selectedUid.value?.let { onCopyToClipboard(it) } },
                 onCreateShortcut = { selectedUid.value?.let { onCreateShortcut(it) } },
                 onFilter = {
@@ -387,6 +391,7 @@ private fun SelectedEntryListTopBar(
 private fun SelectedEntryListMenu(
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
+    shortcutSupported: Boolean,
     onCopy: () -> Unit,
     onCreateShortcut: () -> Unit,
     onFilter: () -> Unit,
@@ -437,6 +442,7 @@ private fun SelectedEntryListMenu(
                     onCreateShortcut()
                 },
                 Modifier.testTag(TestTags.ENTRY_LIST_SELECTED_MENU_CREATE_SHORTCUT),
+                enabled = shortcutSupported,
             )
         }
     }
@@ -453,6 +459,7 @@ private fun DefaultPreview() {
             query = MutableStateFlow(null),
             readOnly = false,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -479,6 +486,7 @@ private fun LightPreview() {
             query = MutableStateFlow(null),
             readOnly = false,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -505,6 +513,7 @@ private fun ReadOnlyPreview() {
             query = MutableStateFlow(null),
             readOnly = true,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -531,6 +540,7 @@ private fun FilterPreview() {
             query = MutableStateFlow("ee"),
             readOnly = false,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -557,6 +567,7 @@ private fun LightFilterPreview() {
             query = MutableStateFlow("ee"),
             readOnly = false,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -583,6 +594,7 @@ private fun SelectedEntryPreview() {
             query = MutableStateFlow(null),
             readOnly = false,
             selectedUid = remember { mutableIntStateOf(defaultFakeEntries[2].uid) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -609,6 +621,7 @@ private fun EmptyPreview() {
             query = MutableStateFlow(null),
             readOnly = false,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(0),
             onCopyToClipboard = {},
             onCreateShortcut = {},
@@ -635,6 +648,7 @@ private fun LoadingPreview() {
             query = MutableStateFlow(null),
             readOnly = true,
             selectedUid = remember { mutableStateOf(null) },
+            shortcutSupported = true,
             totalCount = MutableStateFlow(0),
             onCopyToClipboard = {},
             onCreateShortcut = {},

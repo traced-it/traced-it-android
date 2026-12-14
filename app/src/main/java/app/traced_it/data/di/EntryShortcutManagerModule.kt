@@ -29,6 +29,8 @@ object EntryShortcutManagerModule {
 class FakeEntryShortcutManager : EntryShortcutManager {
     override fun createPinnedShortcut(entry: Entry) {}
 
+    override val pinnedShortcutSupported = true
+
     override fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver) {}
 
     override suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher) {}

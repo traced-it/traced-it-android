@@ -327,15 +327,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun createShortcut(uid: Int) {
-        viewModelScope.launch {
-            val entry = entryRepository.getByUid(uid)
-            if (entry != null) {
-                entryShortcutManager.createPinnedShortcut(entry)
-            }
-        }
-    }
-
     fun filterSimilar(uid: Int) {
         viewModelScope.launch {
             val entry = entryRepository.getByUid(uid)
@@ -400,6 +391,17 @@ class MainViewModel @Inject constructor(
 
     override fun onCleared() {
         context.unregisterReceiver(shortcutPinnedReceiver)
+    }
+
+    val shortcutSupported: Boolean = entryShortcutManager.pinnedShortcutSupported
+
+    fun createShortcut(uid: Int) {
+        viewModelScope.launch {
+            val entry = entryRepository.getByUid(uid)
+            if (entry != null) {
+                entryShortcutManager.createPinnedShortcut(entry)
+            }
+        }
     }
 
     // Lifecycle

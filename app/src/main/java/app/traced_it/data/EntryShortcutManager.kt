@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
 interface EntryShortcutManager {
     fun createPinnedShortcut(entry: Entry)
 
+    val pinnedShortcutSupported: Boolean
+
     fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver)
 
     suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher = Dispatchers.Default)
@@ -39,9 +41,12 @@ class DefaultEntryShortcutManager(
             val callbackIntent = EntryIntents.createShortcutPinnedCallbackIntent()
             val successCallback = PendingIntent.getBroadcast(context, 0, callbackIntent, PendingIntent.FLAG_IMMUTABLE)
             ShortcutManagerCompat.requestPinShortcut(context, shortcut, successCallback.intentSender)
-            // TODO Test on Nexus 5
         }
     }
+
+    override val pinnedShortcutSupported: Boolean
+        get() =
+            ShortcutManagerCompat.isRequestPinShortcutSupported(context)
 
     override fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver) {
         registerReceiver(
