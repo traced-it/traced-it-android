@@ -349,6 +349,10 @@ abstract class BaseRobotTest {
         composeRule.waitUntil { isDisplayed() }
     }
 
+    protected fun SemanticsNodeInteraction.waitUntilNotDisplayed() {
+        composeRule.waitUntil { !isDisplayed() }
+    }
+
     protected fun pressBack() {
         scenario.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
