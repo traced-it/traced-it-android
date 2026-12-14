@@ -225,7 +225,7 @@ interface ColorUnitChoice : EntryUnitChoice {
     }
 
     private companion object {
-        private const val INLINE_CONTENT_ID = "amountId"
+        const val INLINE_CONTENT_ID = "amountId"
     }
 }
 

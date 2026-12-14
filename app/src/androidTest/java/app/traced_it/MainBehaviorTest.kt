@@ -289,6 +289,6 @@ class MainBehaviorTest {
     }
 
     private companion object {
-        private const val ELEMENT_DOES_NOT_EXIST_TIMEOUT = 500L
+        const val ELEMENT_DOES_NOT_EXIST_TIMEOUT = 500L
     }
 }

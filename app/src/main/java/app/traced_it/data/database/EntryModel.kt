@@ -16,6 +16,8 @@ import androidx.room.TypeConverter
 import androidx.room.Update
 import androidx.room.Upsert
 import app.traced_it.R
+import app.traced_it.data.extensions.canonicalString
+import app.traced_it.data.extensions.md5Hex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -39,15 +41,22 @@ data class Entry(
 ) {
     val createdAtInstant by lazy { Instant.fromEpochMilliseconds(createdAt) }
 
-    fun formatContentWithAmountAndCreatedAt(resources: Resources, locale: Locale, timeZone: TimeZone): String =
+    fun formatContentWithAmount(resources: Resources): String =
         buildString {
             append(content)
             amountUnit.format(resources, amount).takeIf { it.isNotEmpty() }?.let {
                 append(" ($it)")
             }
+        }
+
+    fun formatContentWithAmountAndCreatedAt(resources: Resources, locale: Locale, timeZone: TimeZone): String =
+        buildString {
+            append(formatContentWithAmount(resources))
             append(", ")
-            dateTimeFormatter.withLocale(locale)
-                .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
+            append(
+                dateTimeFormatter.withLocale(locale)
+                    .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
+            )
         }
 
     fun dateEquals(other: Entry, timeZone: TimeZone): Boolean =
@@ -84,13 +93,19 @@ data class Entry(
         dateFormatter.withLocale(locale)
             .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
 
+    val hash: String
+        get() =
+            listOf(content, amount.canonicalString(), amountUnit.id)
+                .joinToString { "${it.length}:$it" }
+                .md5Hex()
+
     private companion object {
-        private const val DEFAULT_UUID_VALUE =
+        const val DEFAULT_UUID_VALUE =
             @Suppress("GrazieInspectionRunner", "SpellCheckingInspection") "(RANDOMBLOB(16))"
-        private val dateTimeFormatter: DateTimeFormatter =
+        val dateTimeFormatter: DateTimeFormatter =
             DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
-        private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-        private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+        val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     }
 }
 
@@ -128,6 +143,9 @@ abstract class EntryDao {
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAll(): PagingSource<Int, Entry>
 
+    @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC LIMIT :limit")
+    abstract fun getLatest(limit: Int): Flow<List<Entry>>
+
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAllAsCursor(): Cursor
 
@@ -141,7 +159,7 @@ abstract class EntryDao {
     abstract suspend fun getByCreatedAt(createdAt: Long): Entry?
 
     @Query("SELECT COUNT(*) FROM entry WHERE NOT deleted AND createdAt > (SELECT createdAt FROM entry WHERE uid = :uid)")
-    abstract suspend fun getIndexOf(uid: Int): Int
+    abstract suspend fun getIndexOf(uid: Int): Int // TODO Consider query
 
     @Query(
         """
@@ -194,9 +212,6 @@ abstract class EntryDao {
 
     @Query("SELECT * FROM entrydraft LIMIT 1")
     abstract suspend fun getFirstDraft(): EntryDraft?
-
-    @Query("SELECT * FROM entrydraft LIMIT 1")
-    abstract fun draft(): Flow<EntryDraft?>
 
     @Transaction
     open suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? {

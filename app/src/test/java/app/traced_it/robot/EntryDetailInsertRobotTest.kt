@@ -1,5 +1,6 @@
 package app.traced_it.robot
 
+import android.content.Intent
 import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import app.traced_it.MainScreenTestActivity
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.extensions.plusDateOffset
@@ -114,7 +117,8 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         waitForList()
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Check detail
         onDetailContent("").assertExists()
         onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
@@ -138,7 +142,8 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Check detail
         onDetailContent("Fig").assertExists()
         onDetailUnitChoice(FractionUnit, "½").assertIsSelected()
@@ -169,7 +174,8 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Change detail
         onDetailContent().performTextInput(" edited")
         onDetailUnitChoice(FractionUnit, "¾").performClick()
@@ -200,7 +206,8 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         onDetailCreatedAtHour().performVerticalScroll(-3)
         onDetailCreatedAtMinute().performVerticalScroll(-3)
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Check list
@@ -224,7 +231,50 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
         // Restart app
-        restartActivity()
+        destroyActivity()
+        launch()
+        // Check list
+        onListTitle(totalCount = 0).assertExists()
+    }
+
+    @Test
+    fun `when the insert shortcut is launched, then the form is open and it is empty`() {
+        // Launch shortcut
+        launch(
+            Intent(
+                ApplicationProvider.getApplicationContext(),
+                MainScreenTestActivity::class.java,
+            ).apply {
+                action = "android.intent.action.CREATE_NOTE"
+            }
+        )
+        // Check detail
+        onDetailContent("").assertExists()
+        onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
+        onDetailCreatedAtDate(now.date).performScrollTo().assertIsDisplayed()
+        onDetailCreatedAtHour(now.hour).assertIsDisplayed()
+        onDetailCreatedAtMinute(now.minute).assertIsDisplayed()
+    }
+
+    @Test
+    fun `when the insert shortcut is launched and the form is dismissed and configuration changes, then the form is not open`() {
+        // Launch shortcut
+        launch(
+            Intent(
+                ApplicationProvider.getApplicationContext(),
+                MainScreenTestActivity::class.java,
+            ).apply {
+                action = "android.intent.action.CREATE_NOTE"
+            }
+        )
+        // Check detail
+        onDetailContent("").assertExists()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+        // Check list
+        onListTitle(totalCount = 0).assertExists()
+        // Change configuration
+        rotateDevice()
         // Check list
         onListTitle(totalCount = 0).assertExists()
     }

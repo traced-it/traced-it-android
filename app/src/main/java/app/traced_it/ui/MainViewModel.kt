@@ -1,8 +1,10 @@
 package app.traced_it.ui
 
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -16,7 +18,9 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import app.traced_it.R
+import app.traced_it.data.EntryIntents
 import app.traced_it.data.EntryRepository
+import app.traced_it.data.EntryShortcutManager
 import app.traced_it.data.UserPreferenceRepository
 import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.Entry
@@ -93,6 +97,7 @@ sealed interface ImportExportState {
 class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val entryRepository: EntryRepository,
+    private val entryShortcutManager: EntryShortcutManager,
     private val userPreferenceRepository: UserPreferenceRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -366,6 +371,51 @@ class MainViewModel @Inject constructor(
     fun setDefaultUnit(defaultUnit: ActiveEntryUnit) {
         viewModelScope.launch {
             userPreferenceRepository.setDefaultUnit(defaultUnit)
+        }
+    }
+
+    // Shortcuts
+
+    private val shortcutPinnedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            _message.value = Message(
+                context.resources.getString(R.string.list_message_shortcut_pinned),
+                withDismissAction = false,
+            )
+        }
+    }
+
+    init {
+        entryShortcutManager.registerShortcutPinnedReceiver(shortcutPinnedReceiver)
+    }
+
+    override fun onCleared() {
+        context.unregisterReceiver(shortcutPinnedReceiver)
+    }
+
+    val shortcutSupported: Boolean = entryShortcutManager.pinnedShortcutSupported
+
+    fun createShortcut(uid: Int) {
+        viewModelScope.launch {
+            val entry = entryRepository.getByUid(uid)
+            if (entry != null) {
+                entryShortcutManager.createPinnedShortcut(entry)
+            }
+        }
+    }
+
+    // Lifecycle
+
+    fun consumeIntent(intent: Intent) {
+        viewModelScope.launch {
+            val entry = EntryIntents.consumeIntent(intent)
+            if (entry != null) {
+                val existingDraft = entryRepository.getFirstDraft()
+                if (existingDraft == null) {
+                    val draft = entryRepository.createDraftToRepeat(entry)
+                    navigateToDetail(draft)
+                }
+            }
         }
     }
 

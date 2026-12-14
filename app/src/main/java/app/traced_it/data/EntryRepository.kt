@@ -26,6 +26,8 @@ interface EntryRepository {
 
     suspend fun getByCreatedAt(createdAt: Long): Entry?
 
+    fun getLatest(limit: Int): Flow<List<Entry>>
+
     fun filter(unsafeQuery: String = ""): PagingSource<Int, Entry>
 
     fun filterAsSequence(unsafeQuery: String = ""): Sequence<Entry>
@@ -46,8 +48,6 @@ interface EntryRepository {
 
     suspend fun getFirstDraft(): EntryDraft?
 
-    fun draft(): Flow<EntryDraft?>
-
     suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid?
 
     suspend fun insertDraft(draft: EntryDraft): Long
@@ -56,7 +56,7 @@ interface EntryRepository {
 
     suspend fun deleteDraft(draft: EntryDraft)
 
-    suspend fun createDraftToInsert(): EntryDraft =
+    fun createDraftToInsert(): EntryDraft =
         EntryDraft(
             amount = 0.0,
             amountUnit = NoneUnit,
@@ -66,7 +66,7 @@ interface EntryRepository {
             uid = 0,
         )
 
-    suspend fun createDraftToRepeat(entry: Entry): EntryDraft =
+    fun createDraftToRepeat(entry: Entry): EntryDraft =
         with(entry) {
             EntryDraft(
                 amount = amount,
@@ -78,7 +78,7 @@ interface EntryRepository {
             )
         }
 
-    suspend fun createDraftToUpdate(entry: Entry): EntryDraft =
+    fun createDraftToUpdate(entry: Entry): EntryDraft =
         with(entry) {
             EntryDraft(
                 amount = amount,
@@ -136,6 +136,8 @@ class DefaultEntryRepository @Inject constructor(
 
     override suspend fun getByCreatedAt(createdAt: Long): Entry? = entryDao.getByCreatedAt(createdAt)
 
+    override fun getLatest(limit: Int): Flow<List<Entry>> = entryDao.getLatest(limit)
+
     override suspend fun insert(entry: Entry): Long = entryDao.insert(entry)
 
     override suspend fun update(vararg entries: Entry) = entryDao.update(*entries)
@@ -151,8 +153,6 @@ class DefaultEntryRepository @Inject constructor(
     override suspend fun cleanupDeleted() = entryDao.cleanupDeleted()
 
     override suspend fun getFirstDraft() = entryDao.getFirstDraft()
-
-    override fun draft() = entryDao.draft()
 
     override suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? = entryDao.upsertEntryFromDraft(draft)
 

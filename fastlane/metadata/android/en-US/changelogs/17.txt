@@ -1,5 +1,6 @@
-- Added new units emoticon, color, and star.
-- Added "scroll to top" button.
+- Added new units: color, emoticon, stars.
+- Added home screen shortcuts.
+- Added scroll-to-top button.
 - Improved form by remembering values when closing or killing the app.
 - Improved form by preselecting last used unit.
 - Improved layout on tablets.
