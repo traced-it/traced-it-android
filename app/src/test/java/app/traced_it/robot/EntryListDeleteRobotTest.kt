@@ -26,7 +26,7 @@ class EntryListDeleteRobotTest : BaseRobotTest() {
         onListItemDeleteButton("Dewberry (3.14)").performClick()
         // Check list
         waitForListTitle(totalCount = 1)
-        onListItem("Dewberry (3.14)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Dewberry (3.14)")
         onListItem("Fig (½)").assertExists()
     }
 
@@ -73,7 +73,7 @@ class EntryListDeleteRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.CONFIRMATION_DIALOG_CONFIRM).performClick()
         // Check list
         waitForListTitle(totalCount = 0)
-        onListItem("Dewberry (3.14)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Dewberry (3.14)")
         onListItem("Fig (½)").assertDoesNotExist()
     }
 
@@ -95,7 +95,7 @@ class EntryListDeleteRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.CONFIRMATION_DIALOG_CONFIRM).performClick()
         // Check list
         waitForListTitle(totalCount = 0)
-        onListItem("Dewberry (3.14)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Dewberry (3.14)")
         onListItem("Fig (½)").assertDoesNotExist()
         // Click undo
         composeRule.onNodeWithText("Undo").performClick()

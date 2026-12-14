@@ -120,7 +120,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Set query to one that only the second entry matches
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_QUERY).apply {
             performTextClearance()
@@ -128,7 +128,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         }
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
-        onListItem("Apples and oranges").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Apples and oranges")
         onListItem("Oranges and bananas").assertExists()
         // Set query to one that both entries matches
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_QUERY).apply {
@@ -156,8 +156,8 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         }
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 0, totalCount = 2)))
-        onListItem("Apples and oranges").assertDoesNotExist()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Apples and oranges")
+        waitUntilListItemDoesNotExist("Oranges and bananas")
     }
 
     @Test
@@ -176,7 +176,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Clear query
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_CLEAR).performClick()
         // Check list
@@ -201,7 +201,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Click back
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_BACK).performClick()
         // Check list
@@ -226,7 +226,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Press back
         pressBack()
         // Check list
@@ -253,7 +253,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Select list item
         onListItem("Apples and oranges").performClick()
         // Click update
@@ -267,7 +267,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges edited").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Check filter bar
         composeRule.onNode(hasTestTag(TestTags.ENTRY_LIST_FILTER_QUERY) and hasText("apple")).assertExists()
     }
@@ -288,7 +288,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Select list item
         onListItem("Apples and oranges").performClick()
         // Click update
@@ -302,7 +302,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Check filter bar
         composeRule.onNode(hasTestTag(TestTags.ENTRY_LIST_FILTER_QUERY) and hasText("apple")).assertExists()
     }
@@ -323,7 +323,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Select list item
         onListItem("Apples and oranges").performClick()
         onListItem("Apples and oranges").assertIsSelected()
@@ -332,7 +332,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
         onListItem("Apples and oranges").assertExists().assertIsNotSelected()
-        onListItem("Oranges and bananas").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Oranges and bananas")
         // Check filter bar
         composeRule.onNode(hasTestTag(TestTags.ENTRY_LIST_FILTER_QUERY) and hasText("apple")).assertExists()
     }

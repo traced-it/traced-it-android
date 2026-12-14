@@ -70,6 +70,7 @@ class EntryListSelectRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Check list
+        waitForListItem("Dewberry edited (3.14)")
         onListItem("Dewberry edited (3.14)").assertExists().assertIsSelected()
         // Check selected bar
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SELECTED_TITLE).assertExists()
@@ -105,7 +106,7 @@ class EntryListSelectRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SELECTED_DELETE).performClick()
         // Check list
         onListTitle(totalCount = 0).assertExists()
-        onListItem("Dewberry (3.14)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Dewberry (3.14)")
         // Check selected bar
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SELECTED_TITLE).assertDoesNotExist()
     }
@@ -143,7 +144,7 @@ class EntryListSelectRobotTest : BaseRobotTest() {
         // Check list
         onListFilter(itemCount = 1, totalCount = 2).assertExists()
         onListItem("Dewberry (3.14)").assertExists().assertIsNotSelected()
-        onListItem("Fig (½)").assertDoesNotExist()
+        waitUntilListItemDoesNotExist("Fig (½)")
         // Check filter bar
         composeRule.onNode(hasTestTag(TestTags.ENTRY_LIST_FILTER_QUERY) and hasText("Dewberry")).assertExists()
         // Check selected bar
