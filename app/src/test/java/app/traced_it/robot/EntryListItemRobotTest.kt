@@ -288,7 +288,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Wait for list
         onListItem("New entry 5 minutes ago").waitUntilDisplayed()
-        onListItem("Entry 12 minutes ago").waitUntilNotDisplayed()
+        onListItem("Entry 4 minutes ago").waitUntilNotDisplayed()
         // Check list
         // Notice that the list scrolls so the inserted entry is at the top. We don't know why. It would be better if
         // the list didn't scroll.
