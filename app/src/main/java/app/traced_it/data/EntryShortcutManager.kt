@@ -21,8 +21,11 @@ import kotlinx.coroutines.withContext
 
 interface EntryShortcutManager {
     fun createPinnedShortcut(entry: Entry)
+
     fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver)
+
     suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher = Dispatchers.Default)
+
     fun reportShortcutUsed(intent: Intent)
 }
 
