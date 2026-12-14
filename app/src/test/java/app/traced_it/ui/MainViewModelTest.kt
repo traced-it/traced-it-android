@@ -5,9 +5,10 @@ import android.content.res.Resources
 import android.os.Build
 import androidx.lifecycle.SavedStateHandle
 import app.traced_it.R
-import app.traced_it.data.database.Entry
+import app.traced_it.data.EntryShortcutManager
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.DoubleUnit
+import app.traced_it.data.database.Entry
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
 import app.traced_it.data.database.SmallNumbersChoiceUnit
@@ -126,6 +127,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -288,6 +290,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -361,6 +364,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -445,6 +449,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -560,6 +565,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -630,6 +636,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -745,6 +752,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -783,6 +791,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
+                entryShortcutManager = EntryShortcutManager(context, entryRepository),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )

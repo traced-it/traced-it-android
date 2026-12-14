@@ -16,6 +16,8 @@ import androidx.room.TypeConverter
 import androidx.room.Update
 import androidx.room.Upsert
 import app.traced_it.R
+import app.traced_it.data.extensions.canonicalString
+import app.traced_it.data.extensions.md5Hex
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -90,6 +92,12 @@ data class Entry(
     fun formatDate(locale: Locale, timeZone: TimeZone): String =
         dateFormatter.withLocale(locale)
             .format(createdAtInstant.toLocalDateTime(timeZone).toJavaLocalDateTime())
+
+    val hash: String
+        get() =
+            listOf(content, amount.canonicalString(), amountUnit.id)
+                .joinToString { "${it.length}:$it" }
+                .md5Hex()
 
     private companion object {
         const val DEFAULT_UUID_VALUE =

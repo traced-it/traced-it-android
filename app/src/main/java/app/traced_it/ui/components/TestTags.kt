@@ -47,6 +47,7 @@ object TestTags {
     const val ENTRY_LIST_SELECTED_DELETE = "entry_list_selected_delete"
     const val ENTRY_LIST_SELECTED_MENU = "entry_list_seleted_menu"
     const val ENTRY_LIST_SELECTED_MENU_COPY = "entry_list_selected_menu_copy"
+    const val ENTRY_LIST_SELECTED_MENU_CREATE_SHORTCUT = "entry_list_selected_menu_shortcut"
     const val ENTRY_LIST_SELECTED_MENU_FILTER_SIMILAR = "entry_list_selected_menu_filter_similar"
     const val ENTRY_LIST_SELECTED_MENU_REPEAT = "entry_list_selected_menu_repeat"
     const val ENTRY_LIST_SELECTED_TITLE = "entry_list_selected_title"

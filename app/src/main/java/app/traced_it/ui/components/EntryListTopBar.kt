@@ -66,6 +66,7 @@ fun EntryListTopBar(
     selectedUid: State<Int?>,
     totalCount: StateFlow<Int>,
     onCopyToClipboard: (uid: Int) -> Unit,
+    onCreateShortcut: (uid: Int) -> Unit,
     onDelete: (uid: Int) -> Unit,
     onDeleteAll: () -> Unit,
     onFilter: (query: String?) -> Unit,
@@ -84,6 +85,7 @@ fun EntryListTopBar(
             selectedUid = selectedUid,
             readOnly = readOnly,
             onCopyToClipboard = onCopyToClipboard,
+            onCreateShortcut = onCreateShortcut,
             onDelete = onDelete,
             onFilterSimilar = onFilterSimilar,
             onRepeat = onRepeat,
@@ -307,6 +309,7 @@ private fun SelectedEntryListTopBar(
     selectedUid: State<Int?>,
     readOnly: Boolean = false,
     onCopyToClipboard: (uid: Int) -> Unit,
+    onCreateShortcut: (uid: Int) -> Unit,
     onDelete: (uid: Int) -> Unit,
     onFilterSimilar: (uid: Int) -> Unit,
     onRepeat: (uid: Int) -> Unit,
@@ -354,6 +357,7 @@ private fun SelectedEntryListTopBar(
                     .testTag(TestTags.ENTRY_LIST_SELECTED_MENU),
                 readOnly = readOnly,
                 onCopy = { selectedUid.value?.let { onCopyToClipboard(it) } },
+                onCreateShortcut = { selectedUid.value?.let { onCreateShortcut(it) } },
                 onFilter = {
                     selectedUid.value?.let { onFilterSimilar(it) }
                     onSelect(null)
@@ -384,6 +388,7 @@ private fun SelectedEntryListMenu(
     modifier: Modifier = Modifier,
     readOnly: Boolean = false,
     onCopy: () -> Unit,
+    onCreateShortcut: () -> Unit,
     onFilter: () -> Unit,
     onRepeat: () -> Unit,
 ) {
@@ -425,6 +430,14 @@ private fun SelectedEntryListMenu(
                 },
                 Modifier.testTag(TestTags.ENTRY_LIST_SELECTED_MENU_COPY),
             )
+            DropdownMenuItem(
+                { Text(stringResource(R.string.list_item_create_shortcut)) },
+                {
+                    expanded = false
+                    onCreateShortcut()
+                },
+                Modifier.testTag(TestTags.ENTRY_LIST_SELECTED_MENU_CREATE_SHORTCUT),
+            )
         }
     }
 }
@@ -442,6 +455,7 @@ private fun DefaultPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -467,6 +481,7 @@ private fun LightPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -492,6 +507,7 @@ private fun ReadOnlyPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -517,6 +533,7 @@ private fun FilterPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -542,6 +559,7 @@ private fun LightFilterPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -567,6 +585,7 @@ private fun SelectedEntryPreview() {
             selectedUid = remember { mutableIntStateOf(defaultFakeEntries[2].uid) },
             totalCount = MutableStateFlow(defaultFakeEntries.size),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -592,6 +611,7 @@ private fun EmptyPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(0),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},
@@ -617,6 +637,7 @@ private fun LoadingPreview() {
             selectedUid = remember { mutableStateOf(null) },
             totalCount = MutableStateFlow(0),
             onCopyToClipboard = {},
+            onCreateShortcut = {},
             onDelete = {},
             onDeleteAll = {},
             onFilter = {},

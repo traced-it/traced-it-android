@@ -1,5 +1,6 @@
 package app.traced_it.ui
 
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,6 +9,8 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.snapshots.Snapshot.Companion.withMutableSnapshot
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.registerReceiver
 import androidx.core.content.getSystemService
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -19,6 +22,7 @@ import androidx.paging.cachedIn
 import app.traced_it.R
 import app.traced_it.data.EntryIntents
 import app.traced_it.data.EntryRepository
+import app.traced_it.data.EntryShortcutManager
 import app.traced_it.data.UserPreferenceRepository
 import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.Entry
@@ -95,6 +99,7 @@ sealed interface ImportExportState {
 class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val entryRepository: EntryRepository,
+    private val entryShortcutManager: EntryShortcutManager,
     private val userPreferenceRepository: UserPreferenceRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -324,6 +329,15 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun createShortcut(uid: Int) {
+        viewModelScope.launch {
+            val entry = entryRepository.getByUid(uid)
+            if (entry != null) {
+                entryShortcutManager.createPinnedShortcut(entry)
+            }
+        }
+    }
+
     fun filterSimilar(uid: Int) {
         viewModelScope.launch {
             val entry = entryRepository.getByUid(uid)
@@ -369,6 +383,30 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferenceRepository.setDefaultUnit(defaultUnit)
         }
+    }
+
+    // Shortcuts
+
+    private val shortcutPinnedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            _message.value = Message(
+                context.resources.getString(R.string.list_message_shortcut_pinned),
+                withDismissAction = false,
+            )
+        }
+    }
+
+    init {
+        registerReceiver(
+            context,
+            shortcutPinnedReceiver,
+            EntryIntents.createShortcutPinnedIntentFilter(),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override fun onCleared() {
+        context.unregisterReceiver(shortcutPinnedReceiver)
     }
 
     // Lifecycle

@@ -26,6 +26,8 @@ interface EntryRepository {
 
     suspend fun getByCreatedAt(createdAt: Long): Entry?
 
+    fun getLatest(limit: Int): Flow<List<Entry>>
+
     fun filter(unsafeQuery: String = ""): PagingSource<Int, Entry>
 
     fun filterAsSequence(unsafeQuery: String = ""): Sequence<Entry>
@@ -133,6 +135,8 @@ class DefaultEntryRepository @Inject constructor(
     override suspend fun getByUuid(uuid: UUID): Entry? = entryDao.getByUuid(uuid)
 
     override suspend fun getByCreatedAt(createdAt: Long): Entry? = entryDao.getByCreatedAt(createdAt)
+
+    override fun getLatest(limit: Int): Flow<List<Entry>> = entryDao.getLatest(limit)
 
     override suspend fun insert(entry: Entry): Long = entryDao.insert(entry)
 

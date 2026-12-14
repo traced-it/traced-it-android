@@ -121,6 +121,9 @@ class FakeEntryRepository @Inject constructor(
     override suspend fun getByCreatedAt(createdAt: Long) =
         _entries.value.firstOrNull { it.createdAt == createdAt }
 
+    override fun getLatest(limit: Int): Flow<List<Entry>> =
+        entries.map { it.take(limit) }
+
     private suspend fun getIndexOf(uid: Int): Int {
         val entry = getByUid(uid) ?: return 0
         return _entries.value
