@@ -251,7 +251,7 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
         onListItem("New entry 1 minute ago").assertIsDisplayed()
         onListItem("Entry 2 minutes ago").assertIsDisplayed()
-        onListItem("Entry 4 minutes ago").assertIsNotDisplayed()
+        onListItem("Entry 4 minutes ago").assertIsDisplayed()
         onListItem("Entry 6 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 8 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 10 minutes ago").assertIsNotDisplayed()

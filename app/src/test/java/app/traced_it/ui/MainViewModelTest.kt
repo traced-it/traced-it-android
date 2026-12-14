@@ -766,7 +766,7 @@ class MainViewModelTest {
             )
 
             val csv = ByteArrayOutputStream().apply {
-                entryViewModel.exportEntriesCsv(this, entryRepository.filterAsSequence()).join()
+                entryViewModel.exportEntriesCsv(this, entryRepository.filterAsSequence(null)).join()
             }.toString()
 
             assertEquals(

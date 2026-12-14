@@ -224,7 +224,8 @@ class MainViewModel @Inject constructor(
     fun finishDraft(draft: EntryDraft) {
         _navigationState.value = NavigationState.Back(draft)
         viewModelScope.launch {
-            val (index, uid) = entryRepository.upsertEntryFromDraft(draft) ?: return@launch
+            val uid = entryRepository.upsertEntryFromDraft(draft) ?: return@launch
+            val index = entryRepository.getIndexOf(uid, query.value)
             withMutableSnapshot {
                 _scrollTarget.value = ScrollTarget.Item(index = index, uid = uid)
                 _highlightedUid.value = uid
@@ -264,7 +265,8 @@ class MainViewModel @Inject constructor(
 
     private fun restore(uid: Int) {
         viewModelScope.launch {
-            val index = entryRepository.restoreAndGetIndex(uid)
+            entryRepository.restore(uid)
+            val index = entryRepository.getIndexOf(uid, query.value)
             withMutableSnapshot {
                 _scrollTarget.value = ScrollTarget.Item(index = index, uid = uid)
                 _highlightedUid.value = uid
@@ -711,10 +713,10 @@ class MainViewModel @Inject constructor(
         }
 
     fun exportAllEntriesCsv(outputStream: OutputStream) =
-        exportEntriesCsv(outputStream, entryRepository.filterAsSequence())
+        exportEntriesCsv(outputStream, entryRepository.filterAsSequence(null))
 
     fun exportFilteredEntriesCsv(outputStream: OutputStream) =
-        exportEntriesCsv(outputStream, entryRepository.filterAsSequence(_query.value.orEmpty()))
+        exportEntriesCsv(outputStream, entryRepository.filterAsSequence(_query.value))
 
     fun exportEntriesCsv(
         outputStream: OutputStream,
