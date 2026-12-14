@@ -85,6 +85,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Click update
+        waitForListItem("Dewberry edited (M)")
         onListItem("Dewberry edited (M)").swipeListItemRight()
         onListItemUpdateButton("Dewberry edited (M)").performClick()
         // Check detail
@@ -117,6 +118,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Click update
+        waitForListItem("Fig (½)")
         onListItem("Fig (½)").swipeListItemRight()
         onListItemUpdateButton("Fig (½)").performClick()
         // Check detail
