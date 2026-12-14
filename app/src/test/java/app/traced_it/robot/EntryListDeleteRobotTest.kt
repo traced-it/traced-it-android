@@ -51,7 +51,7 @@ class EntryListDeleteRobotTest : BaseRobotTest() {
         composeRule.onNodeWithText("Undo").performClick()
         // Check list
         waitForListTitle(totalCount = 2)
-        onListItem("Dewberry (3.14)").assertExists()
+        waitForListItem("Dewberry (3.14)")
         onListItem("Fig (½)").assertExists()
     }
 
