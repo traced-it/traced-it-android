@@ -263,6 +263,7 @@ class EntryListFilterRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Deselect list item
+        waitForListItem("Apples and oranges edited")
         onListItem("Apples and oranges edited").performClick()
         // Check list
         composeRule.waitUntilAtLeastOneExists(hasTestTag(TestTags.entryListFilterStatus(itemCount = 1, totalCount = 2)))
