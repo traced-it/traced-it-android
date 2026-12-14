@@ -90,10 +90,5 @@
         <item quantity="other">%1$d notes enregistrées en CSV</item>
     </plurals>
     <string name="list_import_failed_unknown">Erreur inconnue lors de l’importation de notes</string>
-    <plurals name="list_import_finished_updated">
-        <item quantity="one">%1$d note modifiée.</item>
-        <item quantity="many">%1$d notes modifiées.</item>
-        <item quantity="other">%1$d notes modifiées.</item>
-    </plurals>
     <string name="list_import_in_progress">Importation de notes…</string>
 </resources>

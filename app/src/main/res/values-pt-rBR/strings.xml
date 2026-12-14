@@ -74,11 +74,6 @@
         <item quantity="other">%1$d notas salvas como CSV</item>
     </plurals>
     <string name="list_import_failed_unknown">Erro desconhecido ao importar notas</string>
-    <plurals name="list_import_finished_updated">
-        <item quantity="one">%1$d nota atualizada.</item>
-        <item quantity="many">%1$d notas atualizadas.</item>
-        <item quantity="other">%1$d notas atualizadas.</item>
-    </plurals>
     <string name="list_import_in_progress">Importando notas…</string>
     <string name="list_export_filtered_filename">%1$s notas %2$s filtro %3$s.csv</string>
     <string name="list_filter_input_placeholder">Filtre suas notas</string>
