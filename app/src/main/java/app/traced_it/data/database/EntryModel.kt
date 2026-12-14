@@ -1,5 +1,6 @@
 package app.traced_it.data.database
 
+import android.annotation.SuppressLint
 import android.content.res.Resources
 import android.database.Cursor
 import androidx.paging.PagingSource
@@ -15,6 +16,7 @@ import androidx.room.Transaction
 import androidx.room.TypeConverter
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.util.convertByteToUUID
 import app.traced_it.R
 import app.traced_it.data.extensions.canonicalString
 import app.traced_it.data.extensions.md5Hex
@@ -133,8 +135,6 @@ class EntryTypeConverters {
     fun unitToUnitId(unit: EntryUnit): String = unit.id
 }
 
-typealias IndexAndUid = Pair<Int, Int>
-
 @Dao
 abstract class EntryDao {
     @Query("SELECT COUNT(uid) FROM entry WHERE NOT deleted")
@@ -142,9 +142,6 @@ abstract class EntryDao {
 
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAll(): PagingSource<Int, Entry>
-
-    @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC LIMIT :limit")
-    abstract fun getLatest(limit: Int): Flow<List<Entry>>
 
     @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC")
     abstract fun getAllAsCursor(): Cursor
@@ -159,7 +156,17 @@ abstract class EntryDao {
     abstract suspend fun getByCreatedAt(createdAt: Long): Entry?
 
     @Query("SELECT COUNT(*) FROM entry WHERE NOT deleted AND createdAt > (SELECT createdAt FROM entry WHERE uid = :uid)")
-    abstract suspend fun getIndexOf(uid: Int): Int // TODO Consider query
+    abstract suspend fun getIndexOf(uid: Int): Int
+
+    suspend fun getIndexOf(uid: Int, unsafeQuery: String?): Int =
+        if (!unsafeQuery.isNullOrEmpty()) {
+            searchIndexOf(uid, unsafeQuery.toFullTextQueryExpression())
+        } else {
+            getIndexOf(uid)
+        }
+
+    @Query("SELECT * FROM entry WHERE NOT deleted ORDER BY createdAt DESC LIMIT :limit")
+    abstract fun getLatest(limit: Int): Flow<List<Entry>>
 
     @Query(
         """
@@ -168,10 +175,17 @@ abstract class EntryDao {
         WHERE entry_fts MATCH :fullTextQueryExpression
         AND NOT deleted
         ORDER BY createdAt DESC
-    """
+        """
     )
     abstract fun search(fullTextQueryExpression: String): PagingSource<Int, Entry>
 
+    fun filter(unsafeQuery: String?): PagingSource<Int, Entry> =
+        if (!unsafeQuery.isNullOrEmpty()) {
+            search(unsafeQuery.toFullTextQueryExpression())
+        } else {
+            getAll()
+        }
+
     @Query(
         """
         SELECT * FROM entry
@@ -179,9 +193,45 @@ abstract class EntryDao {
         WHERE entry_fts MATCH :fullTextQueryExpression
         AND NOT deleted
         ORDER BY createdAt DESC
-    """
+        """
     )
     abstract fun searchAsCursor(fullTextQueryExpression: String): Cursor
+
+    @SuppressLint("RestrictedApi")
+    fun filterAsSequence(unsafeQuery: String?) = sequence {
+        val cursor = if (!unsafeQuery.isNullOrEmpty()) {
+            searchAsCursor(unsafeQuery.toFullTextQueryExpression())
+        } else {
+            getAllAsCursor()
+        }
+        with(cursor) {
+            while (moveToNext()) {
+                yield(
+                    Entry(
+                        amount = cursor.getDouble(getColumnIndexOrThrow("amount")),
+                        amountUnit = cursor.getString(getColumnIndexOrThrow("amountUnit"))
+                            .let { unitId -> units.firstOrNull { unit -> unit.id == unitId } ?: NoneUnit },
+                        content = cursor.getString(getColumnIndexOrThrow("content")),
+                        createdAt = cursor.getLong(getColumnIndexOrThrow("createdAt")),
+                        deleted = cursor.getInt(getColumnIndexOrThrow("deleted")) == 1,
+                        uuid = convertByteToUUID(cursor.getBlob(getColumnIndexOrThrow("uuid"))),
+                    )
+                )
+            }
+        }
+        cursor.close()
+    }
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM entry
+        JOIN entry_fts ON entry_fts.rowid = entry.uid
+        WHERE entry_fts MATCH :fullTextQueryExpression
+        AND NOT deleted
+        AND createdAt > (SELECT createdAt FROM entry WHERE uid = :uid)
+        """
+    )
+    abstract suspend fun searchIndexOf(uid: Int, fullTextQueryExpression: String): Int
 
     @Insert
     abstract suspend fun insert(entry: Entry): Long
@@ -194,12 +244,6 @@ abstract class EntryDao {
 
     @Query("UPDATE entry SET deleted = 0 WHERE uid = :uid")
     abstract suspend fun restore(uid: Int)
-
-    @Transaction
-    open suspend fun restoreAndGetIndex(uid: Int): Int {
-        restore(uid)
-        return getIndexOf(uid)
-    }
 
     @Query("UPDATE entry SET deleted = 1")
     abstract suspend fun deleteAll()
@@ -214,9 +258,9 @@ abstract class EntryDao {
     abstract suspend fun getFirstDraft(): EntryDraft?
 
     @Transaction
-    open suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? {
+    open suspend fun upsertEntryFromDraft(draft: EntryDraft): Int? {
         deleteDraft(draft)
-        val newEntryUid = if (draft.entryUid == -1) {
+        return if (draft.entryUid == -1) {
             val entry = Entry(
                 amount = draft.amount,
                 amountUnit = draft.amountUnit,
@@ -235,8 +279,6 @@ abstract class EntryDao {
             update(entry)
             entry.uid
         }
-        val index = getIndexOf(newEntryUid)
-        return index to newEntryUid
     }
 
     @Insert

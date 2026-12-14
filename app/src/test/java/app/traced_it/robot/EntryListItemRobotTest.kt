@@ -195,8 +195,10 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(-1)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
-        // Check list
+        // Wait for list
         onListItem("New entry 1 minute ago").waitUntilDisplayed()
+        onListItem("Entry 12 minutes ago").waitUntilNotDisplayed()
+        // Check list
         onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
         onListItem("New entry 1 minute ago").assertIsDisplayed()
         onListItem("Entry 2 minutes ago").assertIsDisplayed()
@@ -208,7 +210,55 @@ class EntryListItemRobotTest : BaseRobotTest() {
 
     @Test
     fun `when an entry is inserted above visible items while the list is filtered, then the list scrolls to the item`() {
-        // TODO Test scroll to inserted item while filtered
+        runBlocking {
+            orderedEntries.forEach { entryRepository.insert(it) }
+            repeat(10) {
+                entryRepository.insert(
+                    Entry(
+                        amount = 0.0,
+                        amountUnit = NoneUnit,
+                        content = "Spam",
+                        createdAt = now.toInstant(timeZone).toEpochMilliseconds(),
+                    )
+                )
+            }
+        }
+        launch()
+        // Expand filter bar
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_EXPAND).performClick()
+        // Set query to one that only the first entry matches
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_FILTER_QUERY).apply {
+            performTextClearance()
+            performTextInput("Entry")
+        }
+        // Scroll to middle
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_COLUMN).performTouchInput { swipeUp(bottom, top) }
+        // Check list
+        onListItem("Entry 8 minutes ago").assertIsNotDisplayed()
+        onListItem("Entry 10 minutes ago").assertIsNotDisplayed()
+        onListItem("Entry 12 minutes ago").assertIsDisplayed()
+        onListItem("Entry 14 minutes ago").assertIsDisplayed()
+        onListItem("Entry 16 minutes ago").assertIsDisplayed()
+        // Click insert
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Change detail
+        onDetailContent().performTextInput("New entry 1 minute ago")
+        onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(-1)
+        // Save detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
+        // Wait for list
+        onListItem("New entry 1 minute ago").waitUntilDisplayed()
+        onListItem("Entry 12 minutes ago").waitUntilNotDisplayed()
+        // Check list
+        onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
+        onListItem("New entry 1 minute ago").assertIsDisplayed()
+        onListItem("Entry 2 minutes ago").assertIsDisplayed()
+        onListItem("Entry 4 minutes ago").assertIsDisplayed()
+        onListItem("Entry 6 minutes ago").assertIsNotDisplayed()
+        onListItem("Entry 8 minutes ago").assertIsNotDisplayed()
+        onListItem("Entry 10 minutes ago").assertIsNotDisplayed()
     }
 
     @Test
@@ -236,10 +286,12 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(-5)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
+        // Wait for list
+        onListItem("New entry 5 minutes ago").waitUntilDisplayed()
+        onListItem("Entry 4 minutes ago").waitUntilNotDisplayed()
         // Check list
         // Notice that the list scrolls so the inserted entry is at the top. We don't know why. It would be better if
         // the list didn't scroll.
-        onListItem("New entry 5 minutes ago").waitUntilDisplayed()
         onListItem("Entry 4 minutes ago").assertIsNotDisplayed()
         onListItem("New entry 5 minutes ago").assertIsDisplayed()
         onListItem("Entry 6 minutes ago").assertIsDisplayed()
@@ -274,8 +326,10 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(-15)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
-        // Check list
+        // Wait for list
         onListItem("New entry 15 minutes ago").waitUntilDisplayed()
+        onListItem("Entry 12 minutes ago").waitUntilNotDisplayed()
+        // Check list
         onListItem("Entry 12 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 14 minutes ago").assertIsNotDisplayed()
         onListItem("New entry 15 minutes ago").assertIsDisplayed()
@@ -312,8 +366,10 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(9)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Check list
+        // Wait for list
         onListItem("Updated entry 1 minute ago").waitUntilDisplayed()
+        onListItem("Entry 8 minutes ago").waitUntilNotDisplayed()
+        // Check list
         onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
         onListItem("Updated entry 1 minute ago").assertIsDisplayed()
         onListItem("Entry 2 minutes ago").assertIsDisplayed()
@@ -350,10 +406,12 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(3)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
+        // Wait for list
+        onListItem("Updated entry 7 minutes ago").waitUntilDisplayed()
+        onListItem("Entry 4 minutes ago").waitUntilNotDisplayed()
         // Check list
         // Notice that the list scrolls so the inserted entry is at the top. We don't know why. It would be better if
         // the list didn't scroll.
-        onListItem("Updated entry 7 minutes ago").waitUntilDisplayed()
         onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 2 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 4 minutes ago").assertIsNotDisplayed()
@@ -393,8 +451,10 @@ class EntryListItemRobotTest : BaseRobotTest() {
         onDetailCreatedAtMinute().performScrollTo().performVerticalScroll(-9)
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
-        // Check list
+        // Wait for list
         onListItem("Updated entry 19 minutes ago").waitUntilDisplayed()
+        onListItem("Entry 4 minutes ago").waitUntilNotDisplayed()
+        // Check list
         onListItem("Entry 0 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 2 minutes ago").assertIsNotDisplayed()
         onListItem("Entry 4 minutes ago").assertIsNotDisplayed()

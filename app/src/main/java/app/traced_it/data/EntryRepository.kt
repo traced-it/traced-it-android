@@ -1,15 +1,10 @@
 package app.traced_it.data
 
-import android.annotation.SuppressLint
 import androidx.paging.PagingSource
-import androidx.room.util.convertByteToUUID
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryDao
 import app.traced_it.data.database.EntryDraft
-import app.traced_it.data.database.IndexAndUid
 import app.traced_it.data.database.NoneUnit
-import app.traced_it.data.database.toFullTextQueryExpression
-import app.traced_it.data.database.units
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 import javax.inject.Inject
@@ -26,11 +21,13 @@ interface EntryRepository {
 
     suspend fun getByCreatedAt(createdAt: Long): Entry?
 
+    suspend fun getIndexOf(uid: Int, unsafeQuery: String?): Int
+
     fun getLatest(limit: Int): Flow<List<Entry>>
 
-    fun filter(unsafeQuery: String = ""): PagingSource<Int, Entry>
+    fun filter(unsafeQuery: String?): PagingSource<Int, Entry>
 
-    fun filterAsSequence(unsafeQuery: String = ""): Sequence<Entry>
+    fun filterAsSequence(unsafeQuery: String?): Sequence<Entry>
 
     suspend fun insert(entry: Entry): Long
 
@@ -38,7 +35,7 @@ interface EntryRepository {
 
     suspend fun delete(uid: Int)
 
-    suspend fun restoreAndGetIndex(uid: Int): Int
+    suspend fun restore(uid: Int)
 
     suspend fun deleteAll()
 
@@ -48,7 +45,7 @@ interface EntryRepository {
 
     suspend fun getFirstDraft(): EntryDraft?
 
-    suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid?
+    suspend fun upsertEntryFromDraft(draft: EntryDraft): Int?
 
     suspend fun insertDraft(draft: EntryDraft): Long
 
@@ -97,54 +94,27 @@ class DefaultEntryRepository @Inject constructor(
 ) : EntryRepository {
     override fun count(): Flow<Int> = entryDao.count()
 
-    override fun filter(unsafeQuery: String): PagingSource<Int, Entry> =
-        if (unsafeQuery.isNotEmpty()) {
-            entryDao.search(unsafeQuery.toFullTextQueryExpression())
-        } else {
-            entryDao.getAll()
-        }
+    override fun filter(unsafeQuery: String?) = entryDao.filter(unsafeQuery)
 
-    @SuppressLint("RestrictedApi")
-    override fun filterAsSequence(unsafeQuery: String): Sequence<Entry> = sequence {
-        val cursor = if (unsafeQuery.isNotEmpty()) {
-            entryDao.searchAsCursor(unsafeQuery.toFullTextQueryExpression())
-        } else {
-            entryDao.getAllAsCursor()
-        }
-        with(cursor) {
-            while (moveToNext()) {
-                yield(
-                    Entry(
-                        amount = cursor.getDouble(getColumnIndexOrThrow("amount")),
-                        amountUnit = cursor.getString(getColumnIndexOrThrow("amountUnit")).let { unitId ->
-                            units.firstOrNull { unit -> unit.id == unitId } ?: NoneUnit
-                        },
-                        content = cursor.getString(getColumnIndexOrThrow("content")),
-                        createdAt = cursor.getLong(getColumnIndexOrThrow("createdAt")),
-                        deleted = cursor.getInt(getColumnIndexOrThrow("deleted")) == 1,
-                        uuid = convertByteToUUID(cursor.getBlob(getColumnIndexOrThrow("uuid"))),
-                    )
-                )
-            }
-        }
-        cursor.close()
-    }
+    override fun filterAsSequence(unsafeQuery: String?) = entryDao.filterAsSequence(unsafeQuery)
 
-    override suspend fun getByUid(uid: Int): Entry? = entryDao.getByUid(uid)
+    override suspend fun getByUid(uid: Int) = entryDao.getByUid(uid)
 
-    override suspend fun getByUuid(uuid: UUID): Entry? = entryDao.getByUuid(uuid)
+    override suspend fun getByUuid(uuid: UUID) = entryDao.getByUuid(uuid)
 
-    override suspend fun getByCreatedAt(createdAt: Long): Entry? = entryDao.getByCreatedAt(createdAt)
+    override suspend fun getByCreatedAt(createdAt: Long) = entryDao.getByCreatedAt(createdAt)
 
-    override fun getLatest(limit: Int): Flow<List<Entry>> = entryDao.getLatest(limit)
+    override suspend fun getIndexOf(uid: Int, unsafeQuery: String?) = entryDao.getIndexOf(uid, unsafeQuery)
 
-    override suspend fun insert(entry: Entry): Long = entryDao.insert(entry)
+    override fun getLatest(limit: Int) = entryDao.getLatest(limit)
+
+    override suspend fun insert(entry: Entry) = entryDao.insert(entry)
 
     override suspend fun update(vararg entries: Entry) = entryDao.update(*entries)
 
     override suspend fun delete(uid: Int) = entryDao.delete(uid)
 
-    override suspend fun restoreAndGetIndex(uid: Int) = entryDao.restoreAndGetIndex(uid)
+    override suspend fun restore(uid: Int) = entryDao.restore(uid)
 
     override suspend fun deleteAll() = entryDao.deleteAll()
 
@@ -154,7 +124,7 @@ class DefaultEntryRepository @Inject constructor(
 
     override suspend fun getFirstDraft() = entryDao.getFirstDraft()
 
-    override suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid? = entryDao.upsertEntryFromDraft(draft)
+    override suspend fun upsertEntryFromDraft(draft: EntryDraft) = entryDao.upsertEntryFromDraft(draft)
 
     override suspend fun insertDraft(draft: EntryDraft) = entryDao.insertDraft(draft)
 

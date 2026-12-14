@@ -60,6 +60,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Check list
+        waitForListItem("Dewberry edited (M)")
         onListItem(
             "Dewberry edited (M)",
             createdAt = createdAt.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3),
@@ -85,6 +86,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Click update
+        waitForListItem("Dewberry edited (M)")
         onListItem("Dewberry edited (M)").swipeListItemRight()
         onListItemUpdateButton("Dewberry edited (M)").performClick()
         // Check detail
@@ -117,6 +119,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Click update
+        waitForListItem("Fig (½)")
         onListItem("Fig (½)").swipeListItemRight()
         onListItemUpdateButton("Fig (½)").performClick()
         // Check detail
@@ -242,6 +245,7 @@ class EntryDetailUpdateRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_UPDATE).performClick()
         // Check list
+        waitForListItem("Dewberry edited 2 (XL)")
         onListItem(
             "Dewberry edited 2 (XL)",
             createdAt = createdAt.plusOffset(dateOffset = -5, hourOffset = -5, minuteOffset = -5),

@@ -252,6 +252,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
             }
         )
         // Check detail
+        waitForDetail()
         onDetailContent("").assertExists()
         onDetailUnitChoices(ClothingSizeUnit).assertCountEquals(5).assertAll(isNotSelected())
         onDetailCreatedAtDate(now.date).performScrollTo().assertIsDisplayed()
@@ -271,6 +272,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
             }
         )
         // Check detail
+        waitForDetail()
         onDetailContent("").assertExists()
         // Dismiss detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()

@@ -8,7 +8,6 @@ import app.traced_it.data.database.DoubleUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryDraft
 import app.traced_it.data.database.FractionUnit
-import app.traced_it.data.database.IndexAndUid
 import app.traced_it.data.database.NoneUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,9 +91,9 @@ class FakeEntryRepository @Inject constructor(
 
     override fun count() = _entries.map { it.size }
 
-    override fun filter(unsafeQuery: String) =
+    override fun filter(unsafeQuery: String?) =
         ListFlowPagingSource(
-            if (unsafeQuery.isEmpty()) {
+            if (unsafeQuery.isNullOrEmpty()) {
                 entries
             } else {
                 entries.map {
@@ -105,9 +104,9 @@ class FakeEntryRepository @Inject constructor(
             lastPagingSource = it
         }
 
-    override fun filterAsSequence(unsafeQuery: String) =
+    override fun filterAsSequence(unsafeQuery: String?) =
         _entries.value
-            .filter { entry -> !entry.deleted && unsafeQuery.isEmpty() || unsafeQuery in entry.content }
+            .filter { entry -> !entry.deleted && (unsafeQuery.isNullOrEmpty() || unsafeQuery in entry.content) }
             .sortedBy { entry -> entry.createdAt }
             .reversed()
             .asSequence()
@@ -124,7 +123,7 @@ class FakeEntryRepository @Inject constructor(
     override fun getLatest(limit: Int): Flow<List<Entry>> =
         entries.map { it.take(limit) }
 
-    private suspend fun getIndexOf(uid: Int): Int {
+    override suspend fun getIndexOf(uid: Int, unsafeQuery: String?): Int {
         val entry = getByUid(uid) ?: return 0
         return _entries.value
             .filter { !it.deleted && it.createdAt > entry.createdAt }
@@ -165,7 +164,7 @@ class FakeEntryRepository @Inject constructor(
         )
     }
 
-    override suspend fun restoreAndGetIndex(uid: Int): Int {
+    override suspend fun restore(uid: Int) {
         updateEntries(
             _entries.value.map {
                 if (it.uid == uid) {
@@ -175,7 +174,6 @@ class FakeEntryRepository @Inject constructor(
                 }
             }
         )
-        return getIndexOf(uid)
     }
 
     override suspend fun deleteAll() {
@@ -195,7 +193,7 @@ class FakeEntryRepository @Inject constructor(
     override suspend fun getFirstDraft() =
         _drafts.value.firstOrNull()
 
-    override suspend fun upsertEntryFromDraft(draft: EntryDraft): IndexAndUid {
+    override suspend fun upsertEntryFromDraft(draft: EntryDraft): Int {
         val newEntryUid = if (draft.entryUid == -1) {
             val rowId = insert(
                 with(draft) {
@@ -228,8 +226,7 @@ class FakeEntryRepository @Inject constructor(
             draft.entryUid
         }
         deleteDraft(draft)
-        val index = getIndexOf(newEntryUid)
-        return index to newEntryUid
+        return newEntryUid
     }
 
     override suspend fun insertDraft(draft: EntryDraft): Long {
