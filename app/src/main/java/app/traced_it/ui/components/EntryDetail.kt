@@ -76,7 +76,7 @@ fun EntryDetail(
 
     val isInsert = initialDraft.entryUid == -1
 
-    BackHandler(true) {
+    BackHandler {
         onDismissDraft(draft)
     }
 

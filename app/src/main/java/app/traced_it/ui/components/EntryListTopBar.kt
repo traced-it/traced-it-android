@@ -247,7 +247,7 @@ private fun FilterEntryListTopBar(
         filterFocusRequester.requestFocus()
     }
 
-    BackHandler(true) {
+    BackHandler {
         onFilter(if (state.text.isNotEmpty()) "" else null)
     }
 
@@ -319,7 +319,7 @@ private fun SelectedEntryListTopBar(
     onSelect: (uid: Int?) -> Unit,
     onUpdate: (uid: Int) -> Unit,
 ) {
-    BackHandler(true) {
+    BackHandler {
         onSelect(null)
     }
 

@@ -54,6 +54,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
+        waitForListItem("Clementine (M)")
         onListItem(
             "Clementine (M)",
             createdAt = now.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3)
@@ -153,6 +154,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
+        waitForListItem("Fig (½)")
         onListItem(
             "Fig (½)",
             createdAt = now.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3),
@@ -185,6 +187,7 @@ class EntryDetailInsertRobotTest : BaseRobotTest() {
         // Save detail
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
+        waitForListItem("Fig edited (¾)")
         onListItem(
             "Fig edited (¾)",
             createdAt = now.plusOffset(dateOffset = -5, hourOffset = -5, minuteOffset = -5),

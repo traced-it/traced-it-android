@@ -139,6 +139,7 @@ private fun MainScreen(
             when (navigationState) {
                 is NavigationState.Loading,
                 is NavigationState.List,
+                is NavigationState.Back,
                     -> ThreePaneScaffoldDestinationItem(ListDetailPaneScaffoldRole.List)
 
                 is NavigationState.Detail -> ThreePaneScaffoldDestinationItem(ListDetailPaneScaffoldRole.Detail)
@@ -148,11 +149,14 @@ private fun MainScreen(
 
     LaunchedEffect(navigationState) {
         when (navigationState) {
-            is NavigationState.Loading,
-            is NavigationState.List,
-                -> navigator.navigateTo(ListDetailPaneScaffoldRole.List)
-
+            is NavigationState.Loading -> {} // Do nothing
+            is NavigationState.List -> navigator.navigateTo(ListDetailPaneScaffoldRole.List)
             is NavigationState.Detail -> navigator.navigateTo(ListDetailPaneScaffoldRole.Detail)
+            is NavigationState.Back -> if (navigator.canNavigateBack()) {
+                navigator.navigateBack()
+            } else {
+                navigator.navigateTo(ListDetailPaneScaffoldRole.List)
+            }
         }
     }
 
@@ -172,11 +176,11 @@ private fun MainScreen(
             ) {
                 var deleteAllDialogOpen by rememberSaveable { mutableStateOf(false) }
                 val loading = when (navigationState) {
-                    is NavigationState.List, is NavigationState.Detail -> false
+                    is NavigationState.List, is NavigationState.Detail, is NavigationState.Back -> false
                     is NavigationState.Loading -> true
                 }
                 val readOnly = when (navigationState) {
-                    is NavigationState.List -> false
+                    is NavigationState.List, is NavigationState.Back -> false
                     is NavigationState.Loading, is NavigationState.Detail -> true
                 }
 
@@ -234,11 +238,11 @@ private fun MainScreen(
                         navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Expanded
 
                 val initialDraft = when (navigationState) {
-                    is NavigationState.Loading -> null
+                    is NavigationState.Loading, is NavigationState.List -> null
 
-                    is NavigationState.List -> (navigationState as NavigationState.List).lastDraft
+                    is NavigationState.Back -> (navigationState as NavigationState.Back).lastDraft
                         // On narrow screen, show last draft during the exit animation of the detail pane
-                        ?.takeIf { !isListAndDetailVisible }
+                        .takeIf { !isListAndDetailVisible }
 
                     is NavigationState.Detail -> (navigationState as NavigationState.Detail).initialDraft
                 }
@@ -326,7 +330,7 @@ private fun ListPreview() {
             highlightedUid = MutableStateFlow(null),
             importExportState = MutableStateFlow(null),
             message = MutableStateFlow(null),
-            navigationState = MutableStateFlow(NavigationState.List()),
+            navigationState = MutableStateFlow(NavigationState.List),
             query = MutableStateFlow(null),
             scrollTarget = MutableStateFlow(null),
             shortcutSupported = true,
@@ -431,7 +435,7 @@ private fun TabletListPreview() {
             highlightedUid = MutableStateFlow(null),
             importExportState = MutableStateFlow(null),
             message = MutableStateFlow(null),
-            navigationState = MutableStateFlow(NavigationState.List()),
+            navigationState = MutableStateFlow(NavigationState.List),
             query = MutableStateFlow(null),
             scrollTarget = MutableStateFlow(null),
             shortcutSupported = true,
