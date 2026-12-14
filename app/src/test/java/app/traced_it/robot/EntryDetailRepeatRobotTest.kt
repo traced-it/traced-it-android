@@ -87,6 +87,7 @@ class EntryDetailRepeatRobotTest : BaseRobotTest() {
         composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_SAVE_INSERT).performClick()
         // Check list
         onListTitle(totalCount = 2).assertExists()
+        waitForListItem("Dewberry repeated (M)")
         onListItem(
             "Dewberry repeated (M)",
             createdAt = now.plusOffset(dateOffset = -3, hourOffset = -3, minuteOffset = -3)
