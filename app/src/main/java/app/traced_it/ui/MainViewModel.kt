@@ -73,13 +73,16 @@ data class Message(
 sealed interface NavigationState {
     data object Loading : NavigationState
 
-    /**
-     * The optional [lastDraft] is displayed during the exit animation from detail to list, because at that moment
-     * the draft might have already been copied into an entry and deleted.
-     */
-    data class List(val lastDraft: EntryDraft? = null) : NavigationState
+    data object List : NavigationState
 
     data class Detail(val initialDraft: EntryDraft) : NavigationState
+
+    /**
+     * Navigate back from detail to list. Use [lastDraft] as the content of the detail pane during the exit animation,
+     * because we can't use the real draft from the database, because it might have already been copied into an entry
+     * and deleted.
+     */
+    data class Back(val lastDraft: EntryDraft) : NavigationState
 }
 
 sealed interface ScrollTarget {
@@ -161,7 +164,7 @@ class MainViewModel @Inject constructor(
             withMutableSnapshot {
                 _navigationState.value =
                     if (draft == null) {
-                        NavigationState.List()
+                        NavigationState.List
                     } else {
                         NavigationState.Detail(draft)
                     }
@@ -212,14 +215,14 @@ class MainViewModel @Inject constructor(
     // Methods
 
     fun dismissDraft(draft: EntryDraft) {
-        _navigationState.value = NavigationState.List(draft)
+        _navigationState.value = NavigationState.Back(draft)
         viewModelScope.launch {
             entryRepository.deleteDraft(draft)
         }
     }
 
     fun finishDraft(draft: EntryDraft) {
-        _navigationState.value = NavigationState.List(draft)
+        _navigationState.value = NavigationState.Back(draft)
         viewModelScope.launch {
             val (index, uid) = entryRepository.upsertEntryFromDraft(draft) ?: return@launch
             withMutableSnapshot {

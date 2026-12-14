@@ -23,7 +23,6 @@ fun MainNavigation() {
             )
         }
         composable<MainRoute> {
-            // TODO Fix back button going to detail screen and getting stuck
             MainScreen(
                 onNavigateToAboutScreen = { navController.navigate(AboutRoute) },
             )

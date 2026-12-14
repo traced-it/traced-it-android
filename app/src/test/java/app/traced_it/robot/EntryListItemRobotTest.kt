@@ -423,4 +423,19 @@ class EntryListItemRobotTest : BaseRobotTest() {
         // Check scroll-to-top button
         composeRule.onNodeWithTag(TestTags.ENTRY_LIST_SCROLL_TO_TOP).assertExists()
     }
+
+    @Test
+    fun `when an entry is inserted and the back button is pressed, then the list is visible, because the app does not navigate back to the detail screen`() {
+        launch()
+        // Click insert
+        waitForList()
+        composeRule.onNodeWithTag(TestTags.ENTRY_LIST_INSERT).performClick()
+        // Dismiss detail
+        composeRule.onNodeWithTag(TestTags.ENTRY_DETAIL_DISMISS).performClick()
+        // Press back
+        waitForList()
+        pressBack()
+        // Check list
+        waitForListTitle(totalCount = 0)
+    }
 }

@@ -114,6 +114,7 @@ class MainBehaviorTest {
         onVisibleListItem("Test entry 4").deleteItem()
         // Check list
         assertTotalCount(0)
+        waitForStableInActiveWindow() // Wait for the list to refresh
         assertListItemDoesNotExist("Test entry 4")
     }
 
