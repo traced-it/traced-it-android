@@ -1,5 +1,5 @@
 - Added new units: color, emoticon, stars.
-- Added launcher shortcuts.
+- Added home screen shortcuts.
 - Added scroll-to-top button.
 - Improved form by remembering values when closing or killing the app.
 - Improved form by preselecting last used unit.
