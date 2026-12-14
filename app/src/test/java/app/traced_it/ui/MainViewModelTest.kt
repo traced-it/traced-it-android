@@ -1,11 +1,12 @@
 package app.traced_it.ui
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Build
 import androidx.lifecycle.SavedStateHandle
+import app.traced_it.BuildConfig
 import app.traced_it.R
-import app.traced_it.data.EntryShortcutManager
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.DoubleUnit
 import app.traced_it.data.database.Entry
@@ -13,12 +14,14 @@ import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
 import app.traced_it.data.database.SmallNumbersChoiceUnit
 import app.traced_it.data.di.FakeEntryRepository
+import app.traced_it.data.di.FakeEntryShortcutManager
 import app.traced_it.data.di.FakeUserPreferenceRepository
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import java.io.ByteArrayOutputStream
@@ -107,8 +110,13 @@ class MainViewModelTest {
         on { getString(R.string.list_import_finished_delimiter) } doReturn " "
         on { getString(R.string.list_import_in_progress) } doReturn "Importing notes…"
     }
+    private val applicationContext: Context = mock {
+        on { packageName } doReturn BuildConfig.APPLICATION_ID
+        on { checkPermission(any(), any(), any()) } doReturn PackageManager.PERMISSION_DENIED
+    }
     private val context: Context = mock {
         on { resources } doReturn resources
+        on { applicationContext } doReturn applicationContext
     }
     private val userPreferenceRepository = FakeUserPreferenceRepository()
 
@@ -127,7 +135,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -290,7 +298,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -364,7 +372,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -449,7 +457,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -565,7 +573,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -636,7 +644,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -752,7 +760,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )
@@ -791,7 +799,7 @@ class MainViewModelTest {
             val entryViewModel = MainViewModel(
                 context = context,
                 entryRepository = entryRepository,
-                entryShortcutManager = EntryShortcutManager(context, entryRepository),
+                entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
                 savedStateHandle = SavedStateHandle(),
             )

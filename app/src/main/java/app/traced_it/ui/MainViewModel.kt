@@ -9,8 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.snapshots.Snapshot.Companion.withMutableSnapshot
-import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.registerReceiver
 import androidx.core.content.getSystemService
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -397,12 +395,7 @@ class MainViewModel @Inject constructor(
     }
 
     init {
-        registerReceiver(
-            context,
-            shortcutPinnedReceiver,
-            EntryIntents.createShortcutPinnedIntentFilter(),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
+        entryShortcutManager.registerShortcutPinnedReceiver(shortcutPinnedReceiver)
     }
 
     override fun onCleared() {

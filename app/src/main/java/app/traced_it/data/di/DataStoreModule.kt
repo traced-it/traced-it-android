@@ -18,7 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 
 @Module
 @InstallIn(SingletonComponent::class)
-class DataStoreModule {
+object DataStoreModule {
     @Provides
     fun provideDataStore(@ApplicationContext appContext: Context): DataStore<Preferences> =
         DataStore

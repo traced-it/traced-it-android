@@ -1,30 +1,36 @@
 package app.traced_it.data
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.registerReceiver
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import app.traced_it.R
 import app.traced_it.data.database.Entry
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class EntryShortcutManager @Inject constructor(
-    @ApplicationContext private val context: Context,
+interface EntryShortcutManager {
+    fun createPinnedShortcut(entry: Entry)
+    fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver)
+    suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher = Dispatchers.Default)
+    fun reportShortcutUsed(intent: Intent)
+}
+
+class DefaultEntryShortcutManager(
+    private val context: Context,
     private val entryRepository: EntryRepository,
-) {
-    fun createPinnedShortcut(entry: Entry) {
+) : EntryShortcutManager {
+    override fun createPinnedShortcut(entry: Entry) {
         if (ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
             val shortcut = entry.toRepeatShortcut()
             val callbackIntent = EntryIntents.createShortcutPinnedCallbackIntent()
@@ -34,7 +40,16 @@ class EntryShortcutManager @Inject constructor(
         }
     }
 
-    suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher = Dispatchers.Default) = withContext(dispatcher) {
+    override fun registerShortcutPinnedReceiver(receiver: BroadcastReceiver) {
+        registerReceiver(
+            context,
+            receiver,
+            EntryIntents.createShortcutPinnedIntentFilter(),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override suspend fun setDynamicShortcuts(dispatcher: CoroutineDispatcher) = withContext(dispatcher) {
         val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context)
         val staticCount = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_MANIFEST).size
         val limit = (max - staticCount).coerceAtLeast(0)
@@ -54,7 +69,7 @@ class EntryShortcutManager @Inject constructor(
             }
     }
 
-    fun reportShortcutUsed(intent: Intent) {
+    override fun reportShortcutUsed(intent: Intent) {
         val shortcutId = EntryIntents.getShortcutId(intent)
         if (shortcutId != null) {
             ShortcutManagerCompat.reportShortcutUsed(context, shortcutId)
