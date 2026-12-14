@@ -10,6 +10,7 @@ import androidx.room.Delete
 import androidx.room.Entity
 import androidx.room.Fts4
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
@@ -235,6 +236,9 @@ abstract class EntryDao {
 
     @Insert
     abstract suspend fun insert(entry: Entry): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertOrReplaceAll(entries: List<Entry>)
 
     @Update
     abstract suspend fun update(vararg entries: Entry): Int

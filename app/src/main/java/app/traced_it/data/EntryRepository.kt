@@ -31,6 +31,8 @@ interface EntryRepository {
 
     suspend fun insert(entry: Entry): Long
 
+    suspend fun insertOrReplaceAll(entries: List<Entry>)
+
     suspend fun update(vararg entries: Entry): Int
 
     suspend fun delete(uid: Int)
@@ -109,6 +111,8 @@ class DefaultEntryRepository @Inject constructor(
     override fun getLatest(limit: Int) = entryDao.getLatest(limit)
 
     override suspend fun insert(entry: Entry) = entryDao.insert(entry)
+
+    override suspend fun insertOrReplaceAll(entries: List<Entry>) = entryDao.insertOrReplaceAll(entries)
 
     override suspend fun update(vararg entries: Entry) = entryDao.update(*entries)
 
