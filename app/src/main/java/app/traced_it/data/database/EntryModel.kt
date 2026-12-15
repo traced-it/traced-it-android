@@ -9,6 +9,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Entity
 import androidx.room.Fts4
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -32,7 +33,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.time.Instant
 
-@Entity
+@Entity(indices = [Index(value = ["uuid"], unique = true)])
 data class Entry(
     val amount: Double,
     val amountUnit: EntryUnit,
@@ -40,7 +41,7 @@ data class Entry(
     val createdAt: Long,
     @ColumnInfo(defaultValue = "0") val deleted: Boolean = false,
     @PrimaryKey(autoGenerate = true) val uid: Int = 0, // Use integer primary key instead of UUID, because FTS supports only integers
-    @ColumnInfo(index = true, defaultValue = DEFAULT_UUID_VALUE) val uuid: UUID = UUID.randomUUID(),
+    @ColumnInfo(defaultValue = DEFAULT_UUID_VALUE) val uuid: UUID = UUID.randomUUID(),
 ) {
     val createdAtInstant by lazy { Instant.fromEpochMilliseconds(createdAt) }
 
