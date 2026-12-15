@@ -30,7 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import app.traced_it.R
 import app.traced_it.data.database.Entry
-import app.traced_it.data.di.defaultFakeEntries
+import app.traced_it.data.defaultFakeEntries
 import app.traced_it.ui.Message
 import app.traced_it.ui.ScrollTarget
 import app.traced_it.ui.theme.AppTheme

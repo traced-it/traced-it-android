@@ -151,9 +151,6 @@ abstract class EntryDao {
     @Query("SELECT * FROM entry WHERE uid = :uid")
     abstract suspend fun getByUid(uid: Int): Entry?
 
-    @Query("SELECT * FROM entry WHERE uuid = :uuid")
-    abstract suspend fun getByUuid(uuid: UUID): Entry?
-
     @Query("SELECT * FROM entry WHERE createdAt = :createdAt")
     abstract suspend fun getByCreatedAt(createdAt: Long): Entry?
 

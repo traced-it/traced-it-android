@@ -34,7 +34,7 @@ import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryDraft
-import app.traced_it.data.di.defaultFakeEntries
+import app.traced_it.data.defaultFakeEntries
 import app.traced_it.ui.components.ConfirmationDialog
 import app.traced_it.ui.components.EntryDetail
 import app.traced_it.ui.components.EntryList

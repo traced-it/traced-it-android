@@ -1,8 +1,7 @@
-package app.traced_it.data.di
+package app.traced_it.data
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import app.traced_it.data.EntryRepository
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.DoubleUnit
 import app.traced_it.data.database.Entry
@@ -20,7 +19,6 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -114,9 +112,6 @@ class FakeEntryRepository @Inject constructor(
 
     override suspend fun getByUid(uid: Int) =
         _entries.value.firstOrNull { it.uid == uid }
-
-    override suspend fun getByUuid(uuid: UUID) =
-        _entries.value.firstOrNull { it.uuid == uuid }
 
     override suspend fun getByCreatedAt(createdAt: Long) =
         _entries.value.firstOrNull { it.createdAt == createdAt }

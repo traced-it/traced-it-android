@@ -17,8 +17,6 @@ interface EntryRepository {
 
     suspend fun getByUid(uid: Int): Entry?
 
-    suspend fun getByUuid(uuid: UUID): Entry?
-
     suspend fun getByCreatedAt(createdAt: Long): Entry?
 
     suspend fun getIndexOf(uid: Int, unsafeQuery: String?): Int
@@ -101,8 +99,6 @@ class DefaultEntryRepository @Inject constructor(
     override fun filterAsSequence(unsafeQuery: String?) = entryDao.filterAsSequence(unsafeQuery)
 
     override suspend fun getByUid(uid: Int) = entryDao.getByUid(uid)
-
-    override suspend fun getByUuid(uuid: UUID) = entryDao.getByUuid(uuid)
 
     override suspend fun getByCreatedAt(createdAt: Long) = entryDao.getByCreatedAt(createdAt)
 

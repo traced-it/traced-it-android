@@ -46,7 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.traced_it.R
-import app.traced_it.data.di.defaultFakeEntries
+import app.traced_it.data.defaultFakeEntries
 import app.traced_it.ui.theme.AppTheme
 import app.traced_it.ui.theme.Darker
 import app.traced_it.ui.theme.Gray

@@ -15,7 +15,7 @@ import app.traced_it.data.database.Entry
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
 import app.traced_it.data.database.SmallNumbersChoiceUnit
-import app.traced_it.data.di.FakeEntryRepository
+import app.traced_it.data.FakeEntryRepository
 import app.traced_it.data.di.FakeEntryShortcutManager
 import app.traced_it.data.di.FakeUserPreferenceRepository
 import junit.framework.TestCase.assertEquals
