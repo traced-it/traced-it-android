@@ -6,7 +6,6 @@ import app.traced_it.data.database.EntryDao
 import app.traced_it.data.database.EntryDraft
 import app.traced_it.data.database.NoneUnit
 import kotlinx.coroutines.flow.Flow
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Clock
 
