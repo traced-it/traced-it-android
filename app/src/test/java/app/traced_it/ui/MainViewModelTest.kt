@@ -7,13 +7,15 @@ import android.os.Build
 import androidx.lifecycle.SavedStateHandle
 import app.traced_it.BuildConfig
 import app.traced_it.R
+import app.traced_it.data.EntryCsvStore
+import app.traced_it.data.FakeLog
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.DoubleUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.FractionUnit
 import app.traced_it.data.database.NoneUnit
 import app.traced_it.data.database.SmallNumbersChoiceUnit
-import app.traced_it.data.di.FakeEntryRepository
+import app.traced_it.data.FakeEntryRepository
 import app.traced_it.data.di.FakeEntryShortcutManager
 import app.traced_it.data.di.FakeUserPreferenceRepository
 import junit.framework.TestCase.assertEquals
@@ -31,6 +33,7 @@ import java.util.TimeZone
 import java.util.UUID
 
 class MainViewModelTest {
+    private val log = FakeLog
     private val resources: Resources = mock {
         on { getString(R.string.app_name) } doReturn "traced it"
         on { getString(R.string.entry_unit_clothing_choice_l) } doReturn "L"
@@ -89,23 +92,19 @@ class MainViewModelTest {
         } doReturn "Failed to parse \"createdAt\" value \"INVALID_DATE\""
         on { getString(R.string.list_import_finished_delimiter) } doReturn " "
         on {
-            getQuantityString(R.plurals.list_import_finished_imported, 5, 5)
-        } doReturn "Imported 5 notes."
-        on {
-            getQuantityString(R.plurals.list_import_finished_imported, 3, 3)
-        } doReturn "Imported 3 notes."
-        on {
-            getQuantityString(R.plurals.list_import_finished_imported, 2, 2)
-        } doReturn "Imported 2 notes."
+            getQuantityString(R.plurals.list_import_finished_imported, 1, 1)
+        } doReturn "Imported 1 note."
         on {
             getQuantityString(R.plurals.list_import_finished_skipped, 1, 1)
         } doReturn "Skipped 1 note."
-        on {
-            getQuantityString(R.plurals.list_import_finished_updated, 1, 1)
-        } doReturn "Updated 1 note."
-        on {
-            getQuantityString(R.plurals.list_import_finished_updated, 2, 2)
-        } doReturn "Updated 2 notes."
+        for (i in 2..7) {
+            on {
+                getQuantityString(R.plurals.list_import_finished_imported, i, i)
+            } doReturn "Imported $i notes."
+            on {
+                getQuantityString(R.plurals.list_import_finished_skipped, i, i)
+            } doReturn "Skipped $i notes."
+        }
         on { getString(R.string.list_import_finished_empty) } doReturn "Empty CSV file"
         on { getString(R.string.list_import_finished_delimiter) } doReturn " "
         on { getString(R.string.list_import_in_progress) } doReturn "Importing notes…"
@@ -118,6 +117,7 @@ class MainViewModelTest {
         on { resources } doReturn resources
         on { applicationContext } doReturn applicationContext
     }
+    private val entryCsvStore = EntryCsvStore(context)
     private val userPreferenceRepository = FakeUserPreferenceRepository()
 
     @Before
@@ -129,11 +129,12 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `importEntriesCsv inserts valid entries, updates entries with the same uuid, and aborts after failing to parse a row`() =
+    fun `importEntriesCsv inserts valid entries, updates entries with the same uuid, and continues after an error`() =
         runTest {
             val entryRepository = FakeEntryRepository(emptyList())
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -151,9 +152,9 @@ class MainViewModelTest {
                 2025-02-01T15:00:00.000+01:00,"Purple grapes",3.14,3.14,DOUBLE,eee93824-8533-455e-8622-0dc2a24ef584
                 2025-02-01T07:00:00.000+01:00,"Pineapple",1/3,0.333,FRACTION,7fa18ae8-191d-46d1-bd86-748e9014ef33
                 INVALID_DATE,"Green kiwis invalid",,0.0,NONE,d05d1809-8574-457f-a273-fd2509f1d034
-                2025-02-01T01:59:38.771+01:00,"Green kiwis not processed",,0.0,NONE,5a38ff2d-39f5-43b6-a3e4-f84814693f35
+                2025-02-01T01:59:38.771+01:00,"Green kiwis after failure",,0.0,NONE,5a38ff2d-39f5-43b6-a3e4-f84814693f35
             """.trimIndent().byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
 
             val expectedEntries = listOf(
                 Entry(
@@ -170,6 +171,7 @@ class MainViewModelTest {
                         0,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 2,
                     uuid = UUID.fromString("8be47977-3577-4534-993c-c14f2fccc8ef"),
                 ),
                 Entry(
@@ -186,6 +188,7 @@ class MainViewModelTest {
                         189_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 3,
                     uuid = UUID.fromString("85f2ff1f-1424-40ac-b45e-e8381d84005b"),
                 ),
                 Entry(
@@ -202,6 +205,7 @@ class MainViewModelTest {
                         985_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 4,
                     uuid = UUID.fromString("98fb296e-29f3-4e6e-b7d2-646976cd2e0f"),
                 ),
                 Entry(
@@ -218,6 +222,7 @@ class MainViewModelTest {
                         0,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 5,
                     uuid = UUID.fromString("eee93824-8533-455e-8622-0dc2a24ef584"),
                 ),
                 Entry(
@@ -234,7 +239,25 @@ class MainViewModelTest {
                         0,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 6,
                     uuid = UUID.fromString("7fa18ae8-191d-46d1-bd86-748e9014ef33"),
+                ),
+                Entry(
+                    amount = 0.0,
+                    amountUnit = NoneUnit,
+                    content = "Green kiwis after failure",
+                    createdAt = OffsetDateTime.of(
+                        2025,
+                        2,
+                        1,
+                        1,
+                        59,
+                        38,
+                        771_000_000,
+                        ZoneOffset.of("+01:00")
+                    ).toInstant().toEpochMilli(),
+                    uid = 7,
+                    uuid = UUID.fromString("5a38ff2d-39f5-43b6-a3e4-f84814693f35"),
                 ),
             )
             val resultEntries = entryRepository.entries.first()
@@ -244,7 +267,7 @@ class MainViewModelTest {
             }
             assertEquals(
                 Message(
-                    "Imported ${expectedEntries.size} notes. Updated 1 note. Failed to parse \"createdAt\" value \"INVALID_DATE\"",
+                    "Imported 7 notes. Skipped 1 note. Failed to parse \"createdAt\" value \"INVALID_DATE\"",
                     type = Message.Type.ERROR,
                     duration = Message.Duration.LONG,
                 ),
@@ -254,6 +277,120 @@ class MainViewModelTest {
 
     @Test
     fun `importEntriesCsv updates and undeletes existing entries`() =
+        runTest {
+            val entryRepository = FakeEntryRepository(
+                listOf(
+                    Entry(
+                        amount = 0.0,
+                        amountUnit = NoneUnit,
+                        content = "Red apples undelete",
+                        createdAt = OffsetDateTime.of(
+                            2025,
+                            2,
+                            1,
+                            18,
+                            0,
+                            22,
+                            755_000_000,
+                            ZoneOffset.of("+01:00")
+                        ).toInstant().toEpochMilli(),
+                        uid = 1,
+                        uuid = UUID.fromString("8be47977-3577-4534-993c-c14f2fccc8ef"),
+                        deleted = false,
+                    ),
+                    Entry(
+                        amount = 3.0,
+                        amountUnit = ClothingSizeUnit,
+                        content = "Green kiwis undelete",
+                        createdAt = OffsetDateTime.of(
+                            2025,
+                            2,
+                            1,
+                            15,
+                            16,
+                            56,
+                            985_000_000,
+                            ZoneOffset.of("+01:00")
+                        ).toInstant().toEpochMilli(),
+                        uid = 2,
+                        uuid = UUID.fromString("98fb296e-29f3-4e6e-b7d2-646976cd2e0f"),
+                        deleted = true,
+                    ),
+                )
+            )
+            val entryViewModel = MainViewModel(
+                context = context,
+                entryCsvStore = entryCsvStore,
+                entryRepository = entryRepository,
+                entryShortcutManager = FakeEntryShortcutManager(),
+                userPreferenceRepository = userPreferenceRepository,
+                savedStateHandle = SavedStateHandle(),
+            )
+
+            @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
+            // language=csv
+            val csv = """
+                createdAt,content,amountFormatted,amount,amountUnit,uuid
+                2025-02-01T18:00:55.755+01:00,"Red apples undelete",,5.9,DOUBLE,8be47977-3577-4534-993c-c14f2fccc8ef
+                2025-02-01T15:16:33.985+01:00,"Green kiwis undelete",XL,4.0,CLOTHING_SIZE,98fb296e-29f3-4e6e-b7d2-646976cd2e0f
+            """.trimIndent().byteInputStream()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
+
+            val expectedEntries = listOf(
+                Entry(
+                    amount = 5.9,
+                    amountUnit = DoubleUnit,
+                    content = "Red apples undelete",
+                    createdAt = OffsetDateTime.of(
+                        2025,
+                        2,
+                        1,
+                        18,
+                        0,
+                        55,
+                        755_000_000,
+                        ZoneOffset.of("+01:00")
+                    ).toInstant().toEpochMilli(),
+                    uid = 3,
+                    uuid = UUID.fromString("8be47977-3577-4534-993c-c14f2fccc8ef"),
+                    deleted = false,
+                ),
+                Entry(
+                    amount = 4.0,
+                    amountUnit = ClothingSizeUnit,
+                    content = "Green kiwis undelete",
+                    createdAt = OffsetDateTime.of(
+                        2025,
+                        2,
+                        1,
+                        15,
+                        16,
+                        33,
+                        985_000_000,
+                        ZoneOffset.of("+01:00")
+                    ).toInstant().toEpochMilli(),
+                    uid = 4,
+                    uuid = UUID.fromString("98fb296e-29f3-4e6e-b7d2-646976cd2e0f"),
+                    deleted = false,
+                ),
+            )
+            val resultEntries = entryRepository.entries.first()
+            assertEquals(expectedEntries.size, resultEntries.size)
+            for ((expectedEntry, fakeEntry) in expectedEntries zip resultEntries) {
+                assertEquals(expectedEntry, fakeEntry)
+            }
+            assertEquals(
+                Message(
+                    "Imported 2 notes.",
+                    type = Message.Type.SUCCESS,
+                    duration = Message.Duration.LONG,
+                ),
+                entryViewModel.message.first(),
+            )
+        }
+
+    @Test
+    fun `importEntriesCsv skips entries with the same createdAt, undeletes existing entries, and continues after an error, when there is no uuid column`() =
         runTest {
             val entryRepository = FakeEntryRepository(
                 listOf(
@@ -278,7 +415,7 @@ class MainViewModelTest {
                     Entry(
                         amount = 3.0,
                         amountUnit = ClothingSizeUnit,
-                        content = "Green kiwis",
+                        content = "Green kiwis undelete",
                         createdAt = OffsetDateTime.of(
                             2025,
                             2,
@@ -297,80 +434,7 @@ class MainViewModelTest {
             )
             val entryViewModel = MainViewModel(
                 context = context,
-                entryRepository = entryRepository,
-                entryShortcutManager = FakeEntryShortcutManager(),
-                userPreferenceRepository = userPreferenceRepository,
-                savedStateHandle = SavedStateHandle(),
-            )
-
-            @Suppress("GrazieInspectionRunner", "SpellCheckingInspection")
-            // language=csv
-            val csv = """
-                createdAt,content,amountFormatted,amount,amountUnit,uuid
-                2025-02-01T18:00:55.755+01:00,"Red apples updated",,5.9,DOUBLE,8be47977-3577-4534-993c-c14f2fccc8ef
-                2025-02-01T15:16:33.985+01:00,"Green kiwis updated",XL,4.0,CLOTHING_SIZE,98fb296e-29f3-4e6e-b7d2-646976cd2e0f
-            """.trimIndent().byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
-
-            val expectedEntries = listOf(
-                Entry(
-                    amount = 5.9,
-                    amountUnit = DoubleUnit,
-                    content = "Red apples updated",
-                    createdAt = OffsetDateTime.of(
-                        2025,
-                        2,
-                        1,
-                        18,
-                        0,
-                        55,
-                        755_000_000,
-                        ZoneOffset.of("+01:00")
-                    ).toInstant().toEpochMilli(),
-                    uid = 1,
-                    uuid = UUID.fromString("8be47977-3577-4534-993c-c14f2fccc8ef"),
-                    deleted = false,
-                ),
-                Entry(
-                    amount = 4.0,
-                    amountUnit = ClothingSizeUnit,
-                    content = "Green kiwis updated",
-                    createdAt = OffsetDateTime.of(
-                        2025,
-                        2,
-                        1,
-                        15,
-                        16,
-                        33,
-                        985_000_000,
-                        ZoneOffset.of("+01:00")
-                    ).toInstant().toEpochMilli(),
-                    uid = 2,
-                    uuid = UUID.fromString("98fb296e-29f3-4e6e-b7d2-646976cd2e0f"),
-                    deleted = false,
-                ),
-            )
-            val resultEntries = entryRepository.entries.first()
-            assertEquals(expectedEntries.size, resultEntries.size)
-            for ((expectedEntry, fakeEntry) in expectedEntries zip resultEntries) {
-                assertEquals(expectedEntry, fakeEntry)
-            }
-            assertEquals(
-                Message(
-                    "Updated 2 notes.",
-                    type = Message.Type.SUCCESS,
-                    duration = Message.Duration.LONG,
-                ),
-                entryViewModel.message.first(),
-            )
-        }
-
-    @Test
-    fun `importEntriesCsv skips entries with the same createdAt, when there is no uuid column`() =
-        runTest {
-            val entryRepository = FakeEntryRepository(emptyList())
-            val entryViewModel = MainViewModel(
-                context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -380,12 +444,12 @@ class MainViewModelTest {
             // language=csv
             val csv = """
                 createdAt,content,amountFormatted,amount,amountUnit
-                2025-02-01T18:00:22.755+01:00,"Red apples",,0.0,NONE
                 2025-02-01T18:00:22.755+01:00,"Red apples duplicate",,0.0,NONE
                 2025-02-01T15:18:43.189+01:00,"Yellow bananas",2x,2.0,SMALL_NUMBERS_CHOICE
-                2025-02-01T15:16:56.985+01:00,"Green kiwis",L,3.0,CLOTHING_SIZE
+                INVALID_DATE,"Green kiwis invalid",,0.0,NONE
+                2025-02-01T15:16:56.985+01:00,"Green kiwis undelete",L,3.0,CLOTHING_SIZE
             """.trimIndent().byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
 
             val expectedEntries = listOf(
                 Entry(
@@ -402,6 +466,8 @@ class MainViewModelTest {
                         755_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    deleted = false,
+                    uid = 1,
                 ),
                 Entry(
                     amount = 2.0,
@@ -417,11 +483,13 @@ class MainViewModelTest {
                         189_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    deleted = false,
+                    uid = 3,
                 ),
                 Entry(
                     amount = 3.0,
                     amountUnit = ClothingSizeUnit,
-                    content = "Green kiwis",
+                    content = "Green kiwis undelete",
                     createdAt = OffsetDateTime.of(
                         2025,
                         2,
@@ -432,6 +500,8 @@ class MainViewModelTest {
                         985_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    deleted = false,
+                    uid = 2,
                 ),
             )
             val resultEntries = entryRepository.entries.first()
@@ -442,8 +512,8 @@ class MainViewModelTest {
             }
             assertEquals(
                 Message(
-                    "Imported ${expectedEntries.size} notes. Skipped 1 note.",
-                    type = Message.Type.SUCCESS,
+                    "Imported 1 note. Skipped 3 notes. Failed to parse \"createdAt\" value \"INVALID_DATE\"",
+                    type = Message.Type.ERROR,
                     duration = Message.Duration.LONG,
                 ),
                 entryViewModel.message.first(),
@@ -456,6 +526,7 @@ class MainViewModelTest {
             val entryRepository = FakeEntryRepository(emptyList())
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -471,7 +542,7 @@ class MainViewModelTest {
                 2025-02-01T15:00:00.000+01:00,"Purple grapes",3.14,number
                 2025-02-01T07:00:00.000+01:00,"Pineapple",0.333,fraction
             """.trimIndent().byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
 
             val expectedEntries = listOf(
                 Entry(
@@ -488,6 +559,7 @@ class MainViewModelTest {
                         755_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 1,
                 ),
                 Entry(
                     amount = 2.0,
@@ -503,6 +575,7 @@ class MainViewModelTest {
                         189_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 2,
                 ),
                 Entry(
                     amount = 3.0,
@@ -518,6 +591,7 @@ class MainViewModelTest {
                         985_000_000,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 3,
                 ),
                 Entry(
                     amount = 3.14,
@@ -533,6 +607,7 @@ class MainViewModelTest {
                         0,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 4,
                 ),
                 Entry(
                     amount = 0.333,
@@ -548,6 +623,7 @@ class MainViewModelTest {
                         0,
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
+                    uid = 5,
                 ),
             )
             val resultEntries = entryRepository.entries.first()
@@ -572,6 +648,7 @@ class MainViewModelTest {
             val entryRepository = FakeEntryRepository(emptyList())
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -585,7 +662,7 @@ class MainViewModelTest {
                 2025-02-01T18:00:22.755+0100,"Red apples",,0.0,NONE,8be47977-3577-4534-993c-c14f2fccc8ef
                 2025-02-01T15:16:56.985-0300,"Green kiwis",L,3.0,CLOTHING_SIZE,98fb296e-29f3-4e6e-b7d2-646976cd2e0f
             """.trimIndent().byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
 
             val expectedEntries = listOf(
                 Entry(
@@ -603,6 +680,7 @@ class MainViewModelTest {
                         ZoneOffset.of("-03:00")
                     ).toInstant().toEpochMilli(),
                     uuid = UUID.fromString("98fb296e-29f3-4e6e-b7d2-646976cd2e0f"),
+                    uid = 2,
                 ),
                 Entry(
                     amount = 0.0,
@@ -619,6 +697,7 @@ class MainViewModelTest {
                         ZoneOffset.of("+01:00")
                     ).toInstant().toEpochMilli(),
                     uuid = UUID.fromString("8be47977-3577-4534-993c-c14f2fccc8ef"),
+                    uid = 1,
                 ),
             )
             val resultEntries = entryRepository.entries.first()
@@ -643,6 +722,7 @@ class MainViewModelTest {
             val entryRepository = FakeEntryRepository(emptyList())
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -651,7 +731,7 @@ class MainViewModelTest {
 
             // language=csv
             val csv = "".byteInputStream()
-            entryViewModel.importEntriesCsv(csv).join()
+            entryViewModel.importEntriesCsv(csv, log = log).join()
 
             val resultEntries = entryRepository.entries.first()
             assertEquals(0, resultEntries.size)
@@ -759,6 +839,7 @@ class MainViewModelTest {
             )
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,
@@ -766,7 +847,7 @@ class MainViewModelTest {
             )
 
             val csv = ByteArrayOutputStream().apply {
-                entryViewModel.exportEntriesCsv(this, entryRepository.filterAsSequence(null)).join()
+                entryViewModel.exportEntriesCsv(this, entryRepository.filterAsSequence(null), log = log).join()
             }.toString()
 
             assertEquals(
@@ -798,6 +879,7 @@ class MainViewModelTest {
             val entryRepository = FakeEntryRepository(emptyList())
             val entryViewModel = MainViewModel(
                 context = context,
+                entryCsvStore = entryCsvStore,
                 entryRepository = entryRepository,
                 entryShortcutManager = FakeEntryShortcutManager(),
                 userPreferenceRepository = userPreferenceRepository,

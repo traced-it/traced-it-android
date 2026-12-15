@@ -94,11 +94,5 @@
         <item quantity="other">%1$d poznámek uloženo jako CSV</item>
     </plurals>
     <string name="list_import_failed_unknown">Neznámá chyba při importování poznámek</string>
-    <plurals name="list_import_finished_updated">
-        <item quantity="one">%1$d poznámka upravena.</item>
-        <item quantity="few">%1$d poznámky upraveny.</item>
-        <item quantity="many">%1$d poznámek upraveno.</item>
-        <item quantity="other">%1$d poznámek upraveno.</item>
-    </plurals>
     <string name="list_import_in_progress">Importování poznámek…</string>
 </resources>

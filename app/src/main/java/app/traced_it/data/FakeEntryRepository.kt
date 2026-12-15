@@ -1,8 +1,7 @@
-package app.traced_it.data.di
+package app.traced_it.data
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import app.traced_it.data.EntryRepository
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.DoubleUnit
 import app.traced_it.data.database.Entry
@@ -13,13 +12,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
@@ -114,9 +113,6 @@ class FakeEntryRepository @Inject constructor(
     override suspend fun getByUid(uid: Int) =
         _entries.value.firstOrNull { it.uid == uid }
 
-    override suspend fun getByUuid(uuid: UUID) =
-        _entries.value.firstOrNull { it.uuid == uuid }
-
     override suspend fun getByCreatedAt(createdAt: Long) =
         _entries.value.firstOrNull { it.createdAt == createdAt }
 
@@ -131,9 +127,35 @@ class FakeEntryRepository @Inject constructor(
     }
 
     override suspend fun insert(entry: Entry): Long {
-        updateEntries(_entries.value + listOf(entry))
+        _entries.update { it + listOf(entry.autoGenerateUid(it)) }
         return _entries.value.size.toLong()
     }
+
+    override suspend fun insertOrReplaceAll(entries: List<Entry>) {
+        for (entry in entries) {
+            var updated = false
+            updateEntries(
+                _entries.value.map {
+                    if (it.uid == entry.uid || it.uuid == entry.uuid) {
+                        updated = true
+                        entry.autoGenerateUid(_entries.value)
+                    } else {
+                        it
+                    }
+                }
+            )
+            if (!updated) {
+                insert(entry.autoGenerateUid(_entries.value))
+            }
+        }
+    }
+
+    private fun Entry.autoGenerateUid(entries: List<Entry>): Entry =
+        if (uid > 0) {
+            this
+        } else {
+            copy(uid = (entries.maxOfOrNull { it.uid } ?: 0) + 1)
+        }
 
     override suspend fun update(vararg entries: Entry): Int {
         var updatedCount = 0

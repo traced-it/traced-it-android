@@ -86,9 +86,5 @@
         <item quantity="other">%1$d Notizen wurden als CSV gespeichert</item>
     </plurals>
     <string name="list_import_failed_unknown">Unbekannter Fehler beim Importieren von Notizen</string>
-    <plurals name="list_import_finished_updated">
-        <item quantity="one">%1$d Notiz wurde bearbeitet.</item>
-        <item quantity="other">%1$d Notizen wurden bearbeitet.</item>
-    </plurals>
     <string name="list_import_in_progress">Notizen werden importiert…</string>
 </resources>

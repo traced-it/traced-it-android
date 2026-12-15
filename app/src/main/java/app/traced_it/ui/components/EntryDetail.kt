@@ -36,7 +36,7 @@ import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.ClothingSizeUnit
 import app.traced_it.data.database.EntryDraft
 import app.traced_it.data.database.NoneUnit
-import app.traced_it.data.di.defaultFakeEntries
+import app.traced_it.data.defaultFakeEntries
 import app.traced_it.ui.theme.AppTheme
 import app.traced_it.ui.theme.topAppBarColors
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -68,7 +68,7 @@ import app.traced_it.data.database.ColorUnit
 import app.traced_it.data.database.EmoticonUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.StarUnit
-import app.traced_it.data.di.defaultFakeEntries
+import app.traced_it.data.defaultFakeEntries
 import app.traced_it.ui.theme.AppTheme
 import app.traced_it.ui.theme.Spacing
 import kotlinx.coroutines.flow.distinctUntilChanged

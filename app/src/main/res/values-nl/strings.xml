@@ -52,10 +52,6 @@
         <item quantity="one">%1$d notitie overgeslagen omdat er al een notitie bestaat met dezelfde tijdaanduiding.</item>
         <item quantity="other">%1$d notities overgeslagen omdat er al een notitie bestaat met dezelfde tijdaanduiding.</item>
     </plurals>
-    <plurals name="list_import_finished_updated">
-        <item quantity="one">%1$d notitie bijgewerkt.</item>
-        <item quantity="other">%1$d notities bijgewerkt.</item>
-    </plurals>
     <string name="list_import_finished_empty">Leeg CSV bestand</string>
     <string name="list_import_in_progress">Importeren van notities…</string>
     <string name="detail_unit_label">Kies een waarde, indien gewenst</string>

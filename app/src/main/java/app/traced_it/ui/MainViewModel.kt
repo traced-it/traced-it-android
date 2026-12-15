@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.compose.runtime.snapshots.Snapshot.Companion.withMutableSnapshot
 import androidx.core.content.getSystemService
 import androidx.lifecycle.SavedStateHandle
@@ -18,15 +17,17 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import app.traced_it.R
+import app.traced_it.data.DefaultLog
+import app.traced_it.data.EntryCsvStore
 import app.traced_it.data.EntryIntents
+import app.traced_it.data.EntryParseResult
 import app.traced_it.data.EntryRepository
 import app.traced_it.data.EntryShortcutManager
+import app.traced_it.data.Log
 import app.traced_it.data.UserPreferenceRepository
 import app.traced_it.data.database.ActiveEntryUnit
 import app.traced_it.data.database.Entry
 import app.traced_it.data.database.EntryDraft
-import app.traced_it.data.database.EntryUnit
-import app.traced_it.data.database.units
 import app.traced_it.data.extensions.hasClipboardEditor
 import app.traced_it.data.extensions.openInputStreamOrNull
 import app.traced_it.data.extensions.openOutputStreamOrNull
@@ -47,14 +48,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
-import org.apache.commons.csv.CSVFormat
-import org.apache.commons.csv.CSVRecord
 import java.io.InputStream
 import java.io.OutputStream
-import java.text.ParseException
-import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 data class Message(
@@ -99,6 +95,7 @@ sealed interface ImportExportState {
 @HiltViewModel
 class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val entryCsvStore: EntryCsvStore,
     private val entryRepository: EntryRepository,
     private val entryShortcutManager: EntryShortcutManager,
     private val userPreferenceRepository: UserPreferenceRepository,
@@ -426,20 +423,8 @@ class MainViewModel @Inject constructor(
 
     // Import and export
 
-    private sealed interface ParseResult {
-        data class Succeeded(val entry: Entry) : ParseResult
-        data class Failed(val message: String) : ParseResult
-    }
-
     private val _importExportState: MutableStateFlow<ImportExportState?> = MutableStateFlow(null)
     val importExportState: StateFlow<ImportExportState?> = _importExportState
-
-    private val csvDateFormat by lazy {
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US)
-    }
-    private val oldCsvDateFormat by lazy {
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US)
-    }
 
     fun requestImport() {
         _importExportState.value = ImportExportState.ImportRequested
@@ -498,217 +483,89 @@ class MainViewModel @Inject constructor(
         _importExportState.value = null
     }
 
-    private fun parseEntryCsvRecord(
-        record: CSVRecord,
-        unitsById: Map<String, EntryUnit>,
-        unitsByName: Map<String, EntryUnit>,
-    ): ParseResult {
-        val amountUnitRaw = try {
-            record.get(Columns.AMOUNT_UNIT)
-        } catch (_: IllegalArgumentException) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_missing, Columns.AMOUNT_UNIT),
-            )
-        }
-        if (amountUnitRaw.isNullOrEmpty()) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_empty, Columns.AMOUNT_UNIT),
-            )
-        }
-        val amountUnit = unitsById[amountUnitRaw] ?: unitsByName[amountUnitRaw]
-        if (amountUnit == null) {
-            return ParseResult.Failed(
-                context.resources.getString(
-                    R.string.list_import_failed_column_choice_unknown,
-                    Columns.AMOUNT_UNIT,
-                    units.joinToString(", ") { "\"${it.id}\"" },
-                    amountUnitRaw,
-                ),
-            )
-        }
-
-        val amountRaw = try {
-            record.get(Columns.AMOUNT)
-        } catch (_: IllegalArgumentException) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_missing, Columns.AMOUNT),
-            )
-        }
-        val amount = amountUnit.deserialize(amountRaw)
-
-        val content = try {
-            record.get(Columns.CONTENT)
-        } catch (_: IllegalArgumentException) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_missing, Columns.CONTENT),
-            )
-        }
-        if (content.isNullOrEmpty()) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_empty, Columns.CONTENT),
-            )
-        }
-
-        val createdAtRaw = try {
-            record.get(Columns.CREATED_AT)
-        } catch (_: IllegalArgumentException) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_missing, Columns.CREATED_AT),
-            )
-        }
-        if (createdAtRaw.isNullOrEmpty()) {
-            return ParseResult.Failed(
-                context.resources.getString(R.string.list_import_failed_column_empty, Columns.CREATED_AT),
-            )
-        }
-        val createdAtDate = try {
-            csvDateFormat.parse(createdAtRaw)
-        } catch (_: ParseException) {
-            null
-        } ?: try {
-            oldCsvDateFormat.parse(createdAtRaw)
-        } catch (_: ParseException) {
-            null
-        }
-        if (createdAtDate == null) {
-            return ParseResult.Failed(
-                context.resources.getString(
-                    R.string.list_import_failed_column_parsing_error, Columns.CREATED_AT, createdAtRaw
-                ),
-            )
-        }
-        val createdAt = createdAtDate.time
-
-        val uuidRaw = try {
-            record.get(Columns.UUID)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-        val uuid = if (uuidRaw != null) {
-            try {
-                UUID.fromString(uuidRaw)
-            } catch (_: IllegalArgumentException) {
-                return ParseResult.Failed(
-                    context.resources.getString(
-                        R.string.list_import_failed_column_parsing_error, Columns.UUID, uuidRaw
-                    ),
-                )
-            }
-        } else {
-            null
-        }
-
-        val entry = Entry(
-            amount = amount,
-            amountUnit = amountUnit,
-            content = content,
-            createdAt = createdAt,
-            uuid = uuid ?: UUID.randomUUID(),
-        )
-        return ParseResult.Succeeded(entry)
-    }
-
-    fun importEntriesCsv(inputStream: InputStream, dispatcher: CoroutineDispatcher = Dispatchers.IO): Job =
+    fun importEntriesCsv(
+        inputStream: InputStream,
+        log: Log = DefaultLog,
+        dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ): Job =
         viewModelScope.launch(dispatcher) {
             try {
-                val unitsById = units.associateBy { it.id }
-                val unitsByName = units.associateBy { it.getName(context.resources) }
+                withMutableSnapshot {
+                    _message.value = Message(
+                        context.resources.getString(R.string.list_import_in_progress),
+                        Message.Type.SUCCESS,
+                        withDismissAction = false,
+                        duration = Message.Duration.INDEFINITE,
+                    )
+                }
 
                 var importedCount = 0
                 var skippedCount = 0
-                var updatedCount = 0
-                var failedMessage: String? = null
-
-                _message.value = Message(
-                    context.resources.getString(R.string.list_import_in_progress),
-                    Message.Type.SUCCESS,
-                    withDismissAction = false,
-                    duration = Message.Duration.INDEFINITE,
-                )
-
+                var message: String? = null
                 inputStream.use { inputStream ->
                     inputStream.reader().use { reader ->
-                        val records = CSVFormat.DEFAULT.builder()
-                            .setHeader()
-                            .setSkipHeaderRecord(true)
-                            .build()
-                            .parse(reader)
-                        val hasUuidColumn = records.headerNames.contains(Columns.UUID)
-                        for (record in records) {
-                            when (val parseResult = parseEntryCsvRecord(record, unitsById, unitsByName)) {
-                                is ParseResult.Succeeded -> {
-                                    // TODO Speed up import by doing batch import using SQL annotation `@Insert(onConflict = OnConflictStrategy.REPLACE)`
-                                    if (hasUuidColumn) {
-                                        val existingEntry = entryRepository.getByUuid(parseResult.entry.uuid)
+                        val parser = entryCsvStore.createParser(reader)
+                        if (entryCsvStore.hasUuidColumn(parser)) {
+                            // New fast import that deduplicates entries using SQLite 'ON CONFLICT'
+                            for (chunk in parser.chunked(1000)) {
+                                val result = entryCsvStore.parseRecords(chunk)
+                                entryRepository.insertOrReplaceAll(result.entries)
+                                importedCount += result.entries.size
+                                skippedCount += result.skippedCount
+                                message = message ?: result.message
+                            }
+                        } else {
+                            // Old slow import that checks each entry whether it has a unique 'createdAt'
+                            for (record in parser) {
+                                when (val result = entryCsvStore.parseRecord(record)) {
+                                    is EntryParseResult.Succeeded -> {
+                                        val existingEntry = entryRepository.getByCreatedAt(result.entry.createdAt)
                                         if (existingEntry == null) {
-                                            entryRepository.insert(parseResult.entry)
-                                            importedCount++
-                                        } else {
-                                            entryRepository.update(
-                                                existingEntry.copy(
-                                                    amount = parseResult.entry.amount,
-                                                    amountUnit = parseResult.entry.amountUnit,
-                                                    content = parseResult.entry.content,
-                                                    createdAt = parseResult.entry.createdAt,
-                                                    deleted = false,
-                                                )
-                                            )
-                                            updatedCount++
-                                        }
-                                    } else {
-                                        val existingEntry = entryRepository.getByCreatedAt(parseResult.entry.createdAt)
-                                        if (existingEntry == null) {
-                                            entryRepository.insert(parseResult.entry)
+                                            entryRepository.insert(result.entry)
                                             importedCount++
                                         } else {
                                             entryRepository.update(existingEntry.copy(deleted = false))
                                             skippedCount++
                                         }
                                     }
-                                }
 
-                                is ParseResult.Failed -> {
-                                    failedMessage = parseResult.message
-                                    break
+                                    is EntryParseResult.Failed -> {
+                                        message = message ?: result.message
+                                        skippedCount++
+                                    }
                                 }
                             }
                         }
                     }
                 }
-
-                if (importedCount == 0 && skippedCount == 0 && updatedCount == 0 && failedMessage == null) {
-                    failedMessage = context.resources.getString(R.string.list_import_finished_empty)
+                if (importedCount == 0 && skippedCount == 0 && message == null) {
+                    message = context.resources.getString(R.string.list_import_finished_empty)
                 }
 
-                val messageText = listOfNotNull(
-                    importedCount.takeIf { it != 0 }?.let {
-                        context.resources.getQuantityString(R.plurals.list_import_finished_imported, it, it)
-                    },
-                    updatedCount.takeIf { it != 0 }?.let {
-                        context.resources.getQuantityString(R.plurals.list_import_finished_updated, it, it)
-                    },
-                    skippedCount.takeIf { it != 0 }?.let {
-                        context.resources.getQuantityString(R.plurals.list_import_finished_skipped, it, it)
-                    },
-                    failedMessage,
-                ).joinToString(context.resources.getString(R.string.list_import_finished_delimiter))
-
-                _message.value = Message(
-                    messageText,
-                    type = if (failedMessage == null) {
-                        Message.Type.SUCCESS
-                    } else {
-                        Message.Type.ERROR
-                    },
-                    duration = Message.Duration.LONG,
-                )
+                withMutableSnapshot {
+                    _message.value = Message(
+                        listOfNotNull(
+                            importedCount.takeIf { it > 0 }?.let {
+                                context.resources.getQuantityString(R.plurals.list_import_finished_imported, it, it)
+                            },
+                            skippedCount.takeIf { it > 0 }?.let {
+                                context.resources.getQuantityString(R.plurals.list_import_finished_skipped, it, it)
+                            },
+                            message,
+                        ).joinToString(context.resources.getString(R.string.list_import_finished_delimiter)),
+                        type = if (message == null) Message.Type.SUCCESS else Message.Type.ERROR,
+                        duration = Message.Duration.LONG,
+                    )
+                }
             } catch (e: Exception) {
-                Log.e(null, "Unknown error when importing entries", e)
-                _message.value = Message(
-                    context.resources.getString(R.string.list_import_failed_unknown),
-                    Message.Type.ERROR,
-                    duration = Message.Duration.LONG,
-                )
+                log.e(TAG, "Unknown error when importing entries", e)
+                withMutableSnapshot {
+                    _message.value = Message(
+                        context.resources.getString(R.string.list_import_failed_unknown),
+                        Message.Type.ERROR,
+                        duration = Message.Duration.LONG,
+                    )
+                }
             }
         }
 
@@ -721,76 +578,55 @@ class MainViewModel @Inject constructor(
     fun exportEntriesCsv(
         outputStream: OutputStream,
         entries: Sequence<Entry>,
+        log: Log = DefaultLog,
         dispatcher: CoroutineDispatcher = Dispatchers.IO,
     ): Job =
         viewModelScope.launch(dispatcher) {
             try {
+                withMutableSnapshot {
+                    _message.value = Message(
+                        context.resources.getString(R.string.list_export_in_progress),
+                        Message.Type.SUCCESS,
+                        withDismissAction = false,
+                        duration = Message.Duration.INDEFINITE,
+                    )
+                }
+
                 var exportedCount = 0
-
-                _message.value = Message(
-                    context.resources.getString(R.string.list_export_in_progress),
-                    Message.Type.SUCCESS,
-                    withDismissAction = false,
-                    duration = Message.Duration.INDEFINITE,
-                )
-
                 outputStream.use { outputStream ->
                     outputStream.writer().use { writer ->
-                        val printer = CSVFormat.DEFAULT
-                            .builder()
-                            .setHeader(
-                                Columns.CREATED_AT,
-                                Columns.CONTENT,
-                                Columns.AMOUNT_FORMATTED,
-                                Columns.AMOUNT,
-                                Columns.AMOUNT_UNIT,
-                                Columns.UUID,
-                            )
-                            .build()
-                            .print(writer)
-                        for (entry in entries) {
-                            with(entry) {
-                                printer.printRecord(
-                                    csvDateFormat.format(createdAt),
-                                    content,
-                                    amountUnit.format(context.resources, amount),
-                                    amountUnit.serialize(amount),
-                                    amountUnit.id,
-                                    uuid.toString(),
-                                )
-                            }
-                            exportedCount++
+                        val printer = entryCsvStore.createPrinter(writer)
+                        for (chunk in entries.chunked(1000)) {
+                            printer.printRecords(chunk.map { entry -> entryCsvStore.formatEntry(entry) })
+                            exportedCount += chunk.size
                         }
                     }
                 }
 
-                _message.value = Message(
-                    context.resources.getQuantityString(
-                        R.plurals.list_export_finished,
-                        exportedCount,
-                        exportedCount,
-                    ),
-                    Message.Type.SUCCESS,
-                    duration = Message.Duration.LONG,
-                )
+                withMutableSnapshot {
+                    _message.value = Message(
+                        context.resources.getQuantityString(
+                            R.plurals.list_export_finished,
+                            exportedCount,
+                            exportedCount,
+                        ),
+                        Message.Type.SUCCESS,
+                        duration = Message.Duration.LONG,
+                    )
+                }
             } catch (e: Exception) {
-                Log.e(null, "Unknown error when exporting entries", e)
-                _message.value = Message(
-                    context.resources.getString(R.string.list_export_failed_unknown),
-                    Message.Type.ERROR,
-                    duration = Message.Duration.LONG,
-                )
+                log.e(TAG, "Unknown error when exporting entries", e)
+                withMutableSnapshot {
+                    _message.value = Message(
+                        context.resources.getString(R.string.list_export_failed_unknown),
+                        Message.Type.ERROR,
+                        duration = Message.Duration.LONG,
+                    )
+                }
             }
         }
 
     private companion object {
-        object Columns {
-            const val AMOUNT_FORMATTED = "amountFormatted"
-            const val AMOUNT_UNIT = "amountUnit"
-            const val AMOUNT = "amount"
-            const val CONTENT = "content"
-            const val CREATED_AT = "createdAt"
-            const val UUID = "uuid"
-        }
+        const val TAG = "MainViewModel"
     }
 }

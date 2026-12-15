@@ -17,8 +17,10 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "Entry").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "Entry")
+            .addMigrations(*AppDatabase.migrations)
+            .build()
 
     @Provides
-    fun provideEntryDao(db: AppDatabase): EntryDao = db.entryDao()
+    fun provideEntryDao(db: AppDatabase): EntryDao = db.getEntryDao()
 }

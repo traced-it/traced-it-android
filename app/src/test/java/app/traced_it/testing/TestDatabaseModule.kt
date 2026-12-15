@@ -21,5 +21,5 @@ object TestDatabaseModule {
         Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
 
     @Provides
-    fun provideEntryDao(db: AppDatabase): EntryDao = db.entryDao()
+    fun provideEntryDao(db: AppDatabase): EntryDao = db.getEntryDao()
 }
